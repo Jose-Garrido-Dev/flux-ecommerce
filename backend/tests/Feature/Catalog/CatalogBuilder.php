@@ -26,7 +26,7 @@ trait CatalogBuilder
     }
 
     /**
-     * @param  array<int, array{price: int, options?: array<string, string>, sale?: int, status?: string}>  $variants
+     * @param  array<int, array{price: int, options?: array<string, string>, sale?: int, cost?: int, status?: string}>  $variants
      */
     protected function product(string $name, array $variants, array $attrs = []): Product
     {
@@ -49,6 +49,7 @@ trait CatalogBuilder
             $variant->prices()->create([
                 'price_amount' => $v['price'],
                 'sale_amount' => $v['sale'] ?? null,
+                'cost_amount' => $v['cost'] ?? null,
             ]);
             foreach ($v['options'] ?? [] as $code => $value) {
                 $val = AttributeValue::query()

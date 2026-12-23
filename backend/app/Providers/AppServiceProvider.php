@@ -15,6 +15,7 @@ use App\Domain\Content\Models\Menu;
 use App\Domain\Content\Models\Page;
 use App\Domain\Content\Models\Redirect;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Finance\Models\OperatingCost;
 use App\Domain\Inventory\Models\InventoryLevel;
 use App\Domain\Inventory\Models\StockMovement;
 use App\Domain\Inventory\Models\StockReservation;
@@ -56,6 +57,7 @@ use App\Policies\MediaPolicy;
 use App\Policies\MenuPolicy;
 use App\Policies\ModuleStatusPolicy;
 use App\Policies\NewsletterSubscriberPolicy;
+use App\Policies\OperatingCostPolicy;
 use App\Policies\OrderPolicy;
 use App\Policies\PagePolicy;
 use App\Policies\ProductPolicy;
@@ -139,6 +141,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(BlogPost::class, BlogPostPolicy::class);
         Gate::policy(BlogCategory::class, BlogPostPolicy::class);
         Gate::policy(Redirect::class, RedirectPolicy::class);
+        Gate::policy(OperatingCost::class, OperatingCostPolicy::class);
 
         // El superadministrador técnico tiene todos los permisos
         Gate::before(fn ($user) => $user->hasRole('super-admin') ? true : null);
