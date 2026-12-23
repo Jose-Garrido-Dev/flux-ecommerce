@@ -11,6 +11,7 @@ use App\Domain\Content\Models\Theme;
 use App\Domain\Content\Services\PageService;
 use App\Domain\Content\Services\RedirectService;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Finance\Models\OperatingCost;
 use App\Domain\Inventory\Enums\MovementType;
 use App\Domain\Inventory\Models\InventoryLevel;
 use App\Domain\Inventory\Models\Warehouse;
@@ -30,8 +31,12 @@ use App\Domain\Shipping\Models\Region;
 use App\Domain\Shipping\Models\ShippingIncident;
 use App\Domain\Shipping\Models\ShippingMethod;
 use App\Domain\System\Services\SettingsRepository;
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\FinancePanel;
+use App\Filament\Pages\FinanceSettingsPage;
 use App\Filament\Pages\InventorySettings;
 use App\Filament\Pages\PaymentSettingsPage;
+use App\Filament\Pages\Reports;
 use App\Filament\Pages\ReturnSettingsPage;
 use App\Filament\Pages\ShippingSimulator;
 use App\Filament\Pages\ThemesPage;
@@ -55,6 +60,7 @@ use App\Filament\Resources\MediaLibrary\Pages\ManageMedia;
 use App\Filament\Resources\Menus\Pages\EditMenu;
 use App\Filament\Resources\Menus\Pages\ListMenus;
 use App\Filament\Resources\NewsletterSubscribers\Pages\ManageNewsletterSubscribers;
+use App\Filament\Resources\OperatingCosts\Pages\ManageOperatingCosts;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Pages\Pages\CreatePage;
@@ -362,6 +368,33 @@ class SpanishOnlyModalsTest extends TestCase
         $this->check('Redirecciones: nueva protegida', Livewire::test(ManageRedirects::class)->callAction('create', data: ['from_path' => '/api/x', 'to_path' => 'ftp://x', 'code' => 301]));
         $this->check('Redirecciones: ciclo', Livewire::test(ManageRedirects::class)->callAction('create', data: ['from_path' => '/catalogo', 'to_path' => '/tienda/a', 'code' => 301]));
         $this->check('Redirecciones: eliminar', Livewire::test(ManageRedirects::class)->mountTableAction('delete', $redirect));
+
+        $this->assertSame([], array_values(array_unique($this->problems)),
+            "Texto en inglés en modales o validaciones:\n".implode("\n", array_unique($this->problems)));
+    }
+
+    public function test_finance_modals_and_validation_messages_are_in_spanish(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->create(['status' => 'active']);
+        $admin->assignRole('super-admin');
+        $this->actingAs($admin);
+        $cost = OperatingCost::query()->create(['category' => 'rent', 'description' => 'Arriendo', 'amount' => 100000, 'incurred_on' => now()->toDateString()]);
+
+        $this->check('Tablero', Livewire::test(Dashboard::class));
+        $this->check('Tablero: personalizar', Livewire::test(Dashboard::class)->mountAction('customize'));
+        $this->check('Tablero: rango personalizado', Livewire::test(Dashboard::class)->set('filters.period', 'custom'));
+        $this->check('Costos: nuevo', Livewire::test(ManageOperatingCosts::class)->mountAction('create'));
+        $this->check('Costos: nuevo vacío', Livewire::test(ManageOperatingCosts::class)->callAction('create', data: ['amount' => -1]));
+        $this->check('Costos: editar', Livewire::test(ManageOperatingCosts::class)->mountTableAction('edit', $cost));
+        $this->check('Costos: eliminar', Livewire::test(ManageOperatingCosts::class)->mountTableAction('delete', $cost));
+        $this->check('Costos: filtros', Livewire::test(ManageOperatingCosts::class)->set('tableFilters.dates.from', '2026-01-01'));
+        $this->check('Comisiones', Livewire::test(FinanceSettingsPage::class));
+        $this->check('Comisiones: inválidas', Livewire::test(FinanceSettingsPage::class)->set('data.webpay_plus_percent', 99)->set('data.packaging_per_order', null)->call('save'));
+        $this->check('Panel financiero: rango', Livewire::test(FinancePanel::class)->set('filters.period', 'custom'));
+        $this->check('Informes: vista previa', Livewire::test(Reports::class)->call('showPreview'));
+        $this->check('Informes: rango inválido', Livewire::test(Reports::class)->set('data.period', 'custom')->set('data.from', '2026-12-10')->set('data.to', '2026-12-01')->call('showPreview'));
+        $this->check('Informes: exportar', Livewire::test(Reports::class)->set('data.report', 'inventory_valuation')->call('export'));
 
         $this->assertSame([], array_values(array_unique($this->problems)),
             "Texto en inglés en modales o validaciones:\n".implode("\n", array_unique($this->problems)));

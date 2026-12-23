@@ -11,6 +11,8 @@ use App\Domain\Content\Models\Menu;
 use App\Domain\Content\Services\PageService;
 use App\Domain\Content\Services\RedirectService;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Finance\Models\OperatingCost;
+use App\Domain\Finance\Models\ReportExport;
 use App\Domain\Inventory\Enums\MovementType;
 use App\Domain\Inventory\Models\Warehouse;
 use App\Domain\Inventory\Services\InventoryService;
@@ -119,6 +121,10 @@ class SpanishOnlyAdminTest extends TestCase
         app(CampaignService::class)->schedule($campaign);
         $post = BlogPost::query()->create(['title' => 'Cómo elegir tu talla', 'slug' => 'tallas', 'body' => 'Texto', 'status' => 'published', 'published_at' => now()]);
         app(RedirectService::class)->save(null, '/tienda/polera', '/producto/polera');
+        // Finanzas: un costo operativo y un informe exportado
+        OperatingCost::query()->create(['category' => 'rent', 'description' => 'Arriendo', 'amount' => 100000, 'incurred_on' => now()->toDateString(), 'created_by' => $admin->id]);
+        ReportExport::query()->create(['user_id' => $admin->id, 'report' => 'sales_by_period', 'format' => 'xlsx', 'params' => ['from' => '2026-12-01', 'to' => '2026-12-15'], 'status' => 'completed', 'rows' => 15, 'path' => 'reports/x.xlsx', 'finished_at' => now()]);
+        ReportExport::query()->create(['user_id' => $admin->id, 'report' => 'vat', 'format' => 'pdf', 'status' => 'failed', 'error' => 'No se pudo generar el informe. Revisa el registro del servidor.']);
 
         $records = [
             'orders' => $order, 'returns' => $return, 'email-templates' => EmailTemplate::query()->where('key', 'order_placed')->first(), 'customers' => $customer, 'shipments' => $shipment,

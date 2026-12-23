@@ -15,6 +15,8 @@ class InventoryAlerts extends StatsOverviewWidget
 {
     protected static ?int $sort = 5;
 
+    protected static ?bool $isLazyLoaded = false;
+
     protected ?string $heading = 'Alertas de inventario';
 
     protected int|string|array $columnSpan = 'full';
