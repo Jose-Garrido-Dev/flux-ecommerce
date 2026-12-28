@@ -23,8 +23,9 @@ final class Labels
         'ShippingIncident' => 'Incidencia de despacho', 'ReturnRequest' => 'Devolución', 'EmailTemplate' => 'Plantilla de correo',
         'Page' => 'Página', 'PageVersion' => 'Versión de página', 'Menu' => 'Menú', 'MenuItem' => 'Enlace de menú', 'Theme' => 'Tema',
         'Media' => 'Imagen', 'MediaFolder' => 'Carpeta de imágenes', 'Coupon' => 'Cupón', 'Promotion' => 'Promoción',
-        'Campaign' => 'Campaña', 'Automation' => 'Automatización', 'NewsletterSubscriber' => 'Suscriptor del newsletter',
+        'Campaign' => 'Campaña', 'Automation' => 'Automatización', 'NewsletterSubscriber' => 'Suscriptor del boletín',
         'BlogPost' => 'Artículo del blog', 'BlogCategory' => 'Categoría del blog', 'Redirect' => 'Redirección',
+        'OperatingCost' => 'Costo operativo', 'ReportExport' => 'Informe', 'Dashboard' => 'Tablero',
     ];
 
     public const VERBS = [
@@ -35,6 +36,7 @@ final class Labels
         'in_review' => 'en revisión', 'approved' => 'aprobada', 'rejected' => 'rechazada', 'received' => 'recibida', 'processed' => 'resuelta', 'closed' => 'cerrada',
         'published' => 'publicación', 'unpublished' => 'despublicación', 'restored' => 'restauración', 'activated' => 'activación',
         'scheduled' => 'programación', 'deactivated' => 'desactivación', 'unsubscribed' => 'baja', 'test_sent' => 'envío de prueba',
+        'exported' => 'exportación', 'downloaded' => 'descarga',
     ];
 
     public const ACTORS = ['user' => 'Usuario', 'system' => 'Sistema', 'provider' => 'Proveedor', 'customer' => 'Cliente'];

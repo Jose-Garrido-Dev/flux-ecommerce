@@ -434,6 +434,8 @@ El panel mostrará una alerta si el scheduler deja de reportar actividad.
 
 Una importación grande puede tardar hasta 15 minutos. Por eso `DB_QUEUE_RETRY_AFTER` (en `backend/.env`) debe ser mayor que eso: el valor por defecto es `960` segundos. Si lo bajas, el worker podría repetir una importación que todavía está en curso.
 
+**Informes exportados (Fase 11).** *Inteligencia → Informes → Exportar* genera el Excel, CSV o PDF en el worker de colas y lo guarda en `backend/storage/app/private/reports` (disco del servidor, no se publica). Si un informe se queda *En cola*, el worker no está corriendo. Los archivos no se borran solos: si ocupan mucho espacio, puedes eliminar los antiguos de esa carpeta.
+
 ### 7.2 Respaldos
 
 Programa un respaldo diario a las 03:00 con `crontab -e` (usuario `flux`):
@@ -629,6 +631,16 @@ Sin eso, los cambios igual aparecen solos en 5 a 10 minutos.
 - Los rebotes (correos inexistentes) **no se procesan automáticamente** (*No verificada*): depende del proveedor SMTP. Si un correo falla al enviarse queda *Fallido* en la campaña y se puede reintentar.
 
 El detalle de cada pantalla está en los manuales del panel: *Cupones*, *Promociones automáticas*, *Boletín*, *Campañas*, *Automatizaciones*, *Botón de WhatsApp*, *Blog* y *SEO y redirecciones*.
+
+### 9.7 Tablero, finanzas e informes (Fase 11)
+
+1. **Inicio → Tablero**: ventas confirmadas (solo pedidos con pago confirmado; los pendientes, vencidos y anulados no cuentan), pedidos, stock, gráficos, alertas y actividad. **Personalizar** guarda por usuario qué secciones ver, en qué orden y los indicadores favoritos.
+2. **Inteligencia → Comisiones y embalaje**: ingresa la comisión de Webpay según tu contrato con Transbank (porcentaje y monto fijo, sin IVA) y el costo promedio de embalaje por pedido. Ninguna pasarela informa su comisión por API: sin este paso las comisiones se calculan en cero.
+3. Registra el **costo** de cada producto (pestaña *Precios*): el pedido guarda el costo del momento de la compra y el margen se calcula con él. Registra también el *Costo del courier* en cada despacho.
+4. **Inteligencia → Costos operativos**: arriendo, publicidad, software y otros, sin IVA.
+5. **Inteligencia → Panel financiero** e **Informes** (Excel, CSV y PDF).
+
+Las fechas del tablero y los informes usan la zona horaria de `FLUX_DISPLAY_TIMEZONE` (por defecto `America/Santiago`). Las cifras son de gestión: no reemplazan la contabilidad ni las declaraciones al SII, y la tienda **no emite boletas ni facturas electrónicas** (queda una interfaz preparada para conectar un emisor certificado más adelante).
 
 ## 10. Pruebas y calidad
 

@@ -124,7 +124,7 @@ class ViewOrder extends ViewRecord
                         TextInput::make('packages')->label('Bultos')->integer()->minValue(1)->maxValue(99),
                         TextInput::make('weight_kg')->label('Peso')->suffix('kg')->numeric()->minValue(0),
                         TextInput::make('cost_amount')->label('Costo del courier')->prefix('$')->integer()->minValue(0)
-                            ->helperText('Lo que te cobra el courier. Solo uso interno.'),
+                            ->helperText('Lo que te cobra el courier, sin IVA. Solo uso interno: se resta en el panel financiero.'),
                     ]),
                     Textarea::make('notes')->label('Notas internas')->maxLength(1000),
                 ])

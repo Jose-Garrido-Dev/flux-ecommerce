@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Corregido
 
+- El avatar de los usuarios del panel se pedía a un servicio externo (ui-avatars.com), que recibía el nombre de cada usuario. Ahora se genera en el servidor con las iniciales.
+- En Auditoría, "Suscriptor del newsletter" pasa a "Suscriptor del boletín".
+
 - El error 409 del checkout (precio o carrito cambiado) devolvía el costo de los productos en el resumen del carrito. Ya no se incluye.
 - Contrato de la API: 9 descripciones con comas rompían el YAML.
 
@@ -19,6 +22,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Revisiones automáticas para que no vuelva a aparecer texto en inglés en el panel, la tienda ni los correos (sección 10.1 de la guía).
 
 ### Agregado
+
+- Fase 11 (finanzas y reportes):
+  - **Inicio → Tablero** completo: ingresos de hoy, ayer, la semana, el mes y el año con variación; indicadores del período comparados con el anterior y definición de cada uno; pedidos por estado, agotados, bajo stock y carritos abandonados identificables; gráficos de ventas, categorías, medios de pago, métodos de envío, estados, regiones y clientes; 10 productos más y menos vendidos; embudo de compra desde el carrito; alertas accionables con enlace; actividad reciente.
+  - Período (hoy, ayer, 7 y 30 días, mes actual y anterior, año, rango personalizado) en hora de Chile. Solo cuentan los pedidos con pago confirmado.
+  - **Personalizar** el tablero por usuario (secciones, orden, indicadores favoritos y período inicial) y **Exportar resumen** en CSV.
+  - **Inteligencia → Panel financiero**: ventas brutas, reembolsos, IVA, ventas netas, costo de productos y despachos, margen bruto, comisiones, embalaje, otros costos y utilidad comercial estimada, con avisos cuando faltan costos.
+  - **Inteligencia → Costos operativos** y **Comisiones y embalaje**.
+  - **Inteligencia → Informes**: ventas por período, categoría, producto y marca; márgenes; costos; IVA; reembolsos; conciliación de pagos; inventario valorizado. Vista previa y exportación a Excel, CSV o PDF en segundo plano, generada en el servidor (OpenSpout y Dompdf). Solo quien pide el informe lo descarga; exportaciones y descargas quedan en auditoría.
+  - El margen y las finanzas solo los ve quien tiene permiso de Finanzas.
+  - Interfaz preparada para un emisor de documentos tributarios (sin implementación: la tienda no emite boletas ni facturas).
+  - Manuales: Tablero, Panel financiero, Costos operativos, Comisiones y embalaje, e Informes.
 
 - Fase 10 (marketing, cupones y SEO):
   - **Marketing → Cupones**: porcentaje (con tope), monto fijo o envío gratis; vigencia, compra mínima, usos totales y por cliente, solo primera compra, productos, categorías y marcas incluidos o excluidos.
