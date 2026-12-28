@@ -1,6 +1,6 @@
 import "server-only";
 import { apiFetch, apiGet } from "./api";
-import type { CategoryNode, ProductList, PublicStore } from "./types";
+import type { AssistantConfig, CategoryNode, ProductList, PublicStore } from "./types";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -29,6 +29,15 @@ export function listProducts(query: string) {
 export async function getStore(): Promise<PublicStore | null> {
   try {
     return await apiGet<PublicStore>("/store", { tags: ["store"] });
+  } catch {
+    return null;
+  }
+}
+
+/** Asistente de compradores; null si está apagado o la API no responde. */
+export async function getAssistant(): Promise<AssistantConfig | null> {
+  try {
+    return await apiGet<AssistantConfig | null>("/assistant", { tags: ["store"] });
   } catch {
     return null;
   }

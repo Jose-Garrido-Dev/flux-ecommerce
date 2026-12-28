@@ -8,6 +8,7 @@ use App\Filament\Forms\MediaUpload;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Filament\Support\AiFieldAction;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -111,7 +112,8 @@ class CategoryResource extends Resource
                     }])
                     ->helperText('Máximo '.Category::MAX_DEPTH.' niveles. No puedes elegir la misma categoría ni una de sus subcategorías.'),
                 TextInput::make('position')->label('Orden')->numeric()->minValue(0)->default(0),
-                Textarea::make('description')->label('Descripción')->rows(3)->columnSpanFull(),
+                Textarea::make('description')->label('Descripción')->rows(3)->columnSpanFull()
+                    ->hintAction(AiFieldAction::make('category', 'description')),
             ]),
             Section::make('Visibilidad')->columnSpan(1)->schema([
                 Select::make('status')->label('Estado')->options(Category::STATUSES)->default('active')->required()
@@ -129,8 +131,10 @@ class CategoryResource extends Resource
                 ColorPicker::make('color')->label('Color')->regex('/^#[0-9a-fA-F]{6}$/'),
             ]),
             Section::make('SEO')->columnSpan(1)->schema([
-                TextInput::make('seo_title')->label('Metatítulo')->maxLength(70)->helperText('Vacío = nombre de la categoría.'),
-                Textarea::make('seo_description')->label('Metadescripción')->maxLength(160)->rows(3),
+                TextInput::make('seo_title')->label('Metatítulo')->maxLength(70)->helperText('Vacío = nombre de la categoría.')
+                    ->hintAction(AiFieldAction::make('category', 'seo_title')),
+                Textarea::make('seo_description')->label('Metadescripción')->maxLength(160)->rows(3)
+                    ->hintAction(AiFieldAction::make('category', 'seo_description')),
             ]),
         ]);
     }

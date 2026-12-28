@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Language;
 
+use App\Domain\Ai\Models\AiConversation;
+use App\Domain\Ai\Models\AiSuggestion;
 use App\Domain\Cart\Services\CartService;
 use App\Domain\Catalog\Models\Brand;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Media;
+use App\Domain\Content\Models\BlogPost;
 use App\Domain\Content\Models\Menu;
 use App\Domain\Content\Models\Theme;
 use App\Domain\Content\Services\PageService;
@@ -31,6 +34,9 @@ use App\Domain\Shipping\Models\Region;
 use App\Domain\Shipping\Models\ShippingIncident;
 use App\Domain\Shipping\Models\ShippingMethod;
 use App\Domain\System\Services\SettingsRepository;
+use App\Filament\Pages\AiCenter;
+use App\Filament\Pages\AiSettingsPage;
+use App\Filament\Pages\CommercialAnalysisPage;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\FinancePanel;
 use App\Filament\Pages\FinanceSettingsPage;
@@ -41,10 +47,14 @@ use App\Filament\Pages\ReturnSettingsPage;
 use App\Filament\Pages\ShippingSimulator;
 use App\Filament\Pages\ThemesPage;
 use App\Filament\Pages\WhatsAppSettingsPage;
+use App\Filament\Resources\AiConversations\Pages\ManageAiConversations;
+use App\Filament\Resources\AiRequests\Pages\ManageAiRequests;
+use App\Filament\Resources\AiSuggestions\Pages\ManageAiSuggestions;
 use App\Filament\Resources\Attributes\Pages\ListAttributes;
 use App\Filament\Resources\Automations\Pages\ManageAutomations;
 use App\Filament\Resources\BlogCategories\Pages\ManageBlogCategories;
 use App\Filament\Resources\BlogPosts\Pages\CreateBlogPost;
+use App\Filament\Resources\BlogPosts\Pages\EditBlogPost;
 use App\Filament\Resources\Brands\Pages\ManageBrands;
 use App\Filament\Resources\Campaigns\Pages\CreateCampaign;
 use App\Filament\Resources\Campaigns\Pages\EditCampaign;
@@ -88,8 +98,11 @@ use App\Filament\Resources\Warehouses\Pages\ManageWarehouses;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Feature\Ai\FakeAiProvider;
+use Tests\Feature\Ai\UsesAi;
 use Tests\Feature\Catalog\CatalogBuilder;
 use Tests\TestCase;
 
@@ -99,7 +112,7 @@ use Tests\TestCase;
  */
 class SpanishOnlyModalsTest extends TestCase
 {
-    use CatalogBuilder, RefreshDatabase;
+    use CatalogBuilder, RefreshDatabase, UsesAi;
 
     private array $problems = [];
 
@@ -398,5 +411,54 @@ class SpanishOnlyModalsTest extends TestCase
 
         $this->assertSame([], array_values(array_unique($this->problems)),
             "Texto en inglés en modales o validaciones:\n".implode("\n", array_unique($this->problems)));
+    }
+
+    public function test_ai_modals_and_validation_messages_are_in_spanish(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->create(['status' => 'active']);
+        $admin->assignRole('super-admin');
+        $this->actingAs($admin);
+        $product = $this->product('Polera', [['price' => 9990]]);
+        $post = BlogPost::query()->create(['title' => 'Cómo elegir tu talla', 'slug' => 'tallas', 'body' => 'Texto', 'status' => 'draft']);
+
+        $this->check('IA: configuración vacía', Livewire::test(AiSettingsPage::class));
+        $this->check('IA: activar sin datos', Livewire::test(AiSettingsPage::class)->set('data.enabled', true)->call('save'));
+        $this->check('IA: activar con datos inválidos', Livewire::test(AiSettingsPage::class)->set('data.enabled', true)
+            ->set('data.provider', 'openai_compatible')->set('data.model', 'modelo con espacios')->set('data.base_url', 'no-es-url')
+            ->set('data.price_input_usd', -1)->set('data.limit_max_output_tokens', 1)->call('save'));
+        $this->check('IA: probar conexión', Livewire::test(AiSettingsPage::class)->mountAction('test'));
+        $this->check('IA: centro', Livewire::test(AiCenter::class)->assertSee('Gasto del mes'));
+
+        $ai = $this->enableAi([
+            FakeAiProvider::text('{"valor": "Polera de algodón para el día a día"}'),
+            FakeAiProvider::text('{"valor": "## Introducción\n- Qué medir"}'),
+            FakeAiProvider::failure('Anthropic rechazó la clave de API (no es válida o fue revocada).'),
+        ]);
+        $this->check('IA: sugerencia en producto', Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->mountFormComponentAction('seo_title', 'ai_seo_title')->assertFormComponentActionDataSet(['suggested' => 'Polera de algodón para el día a día']));
+        $this->check('IA: estructura de artículo', Livewire::test(EditBlogPost::class, ['record' => $post->getRouteKey()])
+            ->mountFormComponentAction('body', 'ai_body'));
+        $this->check('IA: error del proveedor', Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->mountFormComponentAction('seo_description', 'ai_seo_description'));
+
+        $suggestion = AiSuggestion::query()->first();
+        $this->check('IA: sugerencias', Livewire::test(ManageAiSuggestions::class));
+        $this->check('IA: revisar sugerencia', Livewire::test(ManageAiSuggestions::class)->mountTableAction('review', $suggestion));
+        $this->check('IA: revisar sugerencia vacía', Livewire::test(ManageAiSuggestions::class)->callTableAction('review', $suggestion, data: ['suggested' => '']));
+        $this->check('IA: descartar', Livewire::test(ManageAiSuggestions::class)->mountTableAction('discard', $suggestion));
+        $this->check('IA: historial filtros', Livewire::test(ManageAiRequests::class)->set('tableFilters.dates.from', '2026-01-01'));
+
+        $chat = AiConversation::query()->create(['uuid' => (string) Str::uuid(), 'token_hash' => 'x', 'last_activity_at' => now()]);
+        $chat->messages()->create(['role' => 'user', 'content' => 'Hola', 'created_at' => now()]);
+        $this->check('IA: ver conversación', Livewire::test(ManageAiConversations::class)->mountTableAction('view', $chat));
+        $this->check('IA: borrar conversación', Livewire::test(ManageAiConversations::class)->mountTableAction('delete', $chat));
+        $this->check('IA: análisis comercial', Livewire::test(CommercialAnalysisPage::class)->set('filters.days', 90));
+        $this->check('IA: pedir lectura', Livewire::test(CommercialAnalysisPage::class)->mountAction('read'));
+        $this->check('IA: lectura sin presupuesto', Livewire::test(CommercialAnalysisPage::class)->callAction('read'));
+
+        $this->assertSame([], array_values(array_unique($this->problems)),
+            "Texto en inglés en modales o validaciones:\n".implode("\n", array_unique($this->problems)));
+        $this->assertNotEmpty($ai->requests);
     }
 }

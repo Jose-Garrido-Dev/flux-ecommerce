@@ -1,5 +1,9 @@
 <?php
 
+use App\Domain\Ai\Models\AiConversation;
+use App\Domain\Ai\Models\AiRequest;
+use App\Domain\Ai\Models\AiSetting;
+use App\Domain\Ai\Models\AiSuggestion;
 use App\Domain\Marketing\Models\Campaign;
 use App\Domain\Marketing\Services\AutomationRunner;
 use App\Domain\Marketing\Services\CampaignService;
@@ -40,3 +44,16 @@ Artisan::command('marketing:run-automations', function (AutomationRunner $runner
 
 Schedule::command('marketing:send-due-campaigns')->everyMinute()->withoutOverlapping();
 Schedule::command('marketing:run-automations')->everyTenMinutes()->withoutOverlapping();
+
+// IA (Fase 12): borra las conversaciones del asistente más antiguas que la retención configurada
+// y el historial de solicitudes de más de 13 meses (que no tiene datos personales).
+Artisan::command('ai:purge', function () {
+    $days = max(1, (int) AiSetting::current()->retention_days);
+    $conversations = AiConversation::query()->where('last_activity_at', '<', now()->subDays($days))->delete();
+    $requests = AiRequest::query()->where('created_at', '<', now()->subMonths(13))
+        ->whereNotIn('id', AiSuggestion::query()->whereNotNull('ai_request_id')->select('ai_request_id'))
+        ->delete();
+    $this->info("Conversaciones borradas: {$conversations}. Solicitudes antiguas borradas: {$requests}.");
+})->purpose('Aplica la retención de conversaciones e historial de la IA');
+
+Schedule::command('ai:purge')->dailyAt('03:30')->withoutOverlapping();

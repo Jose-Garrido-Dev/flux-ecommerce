@@ -421,3 +421,17 @@ export type BlogIndex = {
   meta: { current_page: number; last_page: number; total: number };
   category: { name: string; slug: string } | null;
 };
+
+/** Asistente de compradores (Fase 12). null en /assistant = apagado. */
+export type AssistantConfig = {
+  name: string;
+  welcome_message: string;
+  max_message_chars: number;
+};
+
+export type AssistantReply = {
+  conversation_id: string;
+  reply: string;
+  products: ProductCard[];
+  handoff: boolean;
+};

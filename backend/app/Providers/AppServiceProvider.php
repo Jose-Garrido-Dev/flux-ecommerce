@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Domain\Ai\Models\AiConversation;
+use App\Domain\Ai\Models\AiRequest;
+use App\Domain\Ai\Models\AiSuggestion;
 use App\Domain\Catalog\Models\Attribute;
 use App\Domain\Catalog\Models\Brand;
 use App\Domain\Catalog\Models\CatalogImport;
@@ -41,6 +44,9 @@ use App\Domain\System\Models\ModuleStatus;
 use App\Domain\System\Services\AuditLogger;
 use App\Domain\System\Services\SettingsRepository;
 use App\Models\User;
+use App\Policies\AiConversationPolicy;
+use App\Policies\AiRequestPolicy;
+use App\Policies\AiSuggestionPolicy;
 use App\Policies\AttributePolicy;
 use App\Policies\AuditLogPolicy;
 use App\Policies\AutomationPolicy;
@@ -106,6 +112,9 @@ class AppServiceProvider extends ServiceProvider
         FilamentTimezone::set(config('flux.display_timezone'));
 
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(AiRequest::class, AiRequestPolicy::class);
+        Gate::policy(AiSuggestion::class, AiSuggestionPolicy::class);
+        Gate::policy(AiConversation::class, AiConversationPolicy::class);
         Gate::policy(ModuleStatus::class, ModuleStatusPolicy::class);
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(Region::class, RegionPolicy::class);

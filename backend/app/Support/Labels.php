@@ -26,6 +26,7 @@ final class Labels
         'Campaign' => 'Campaña', 'Automation' => 'Automatización', 'NewsletterSubscriber' => 'Suscriptor del boletín',
         'BlogPost' => 'Artículo del blog', 'BlogCategory' => 'Categoría del blog', 'Redirect' => 'Redirección',
         'OperatingCost' => 'Costo operativo', 'ReportExport' => 'Informe', 'Dashboard' => 'Tablero',
+        'AiSetting' => 'Configuración de IA', 'AiSuggestion' => 'Sugerencia de IA', 'AiReport' => 'Lectura comercial de IA', 'AiConversation' => 'Conversación del asistente',
     ];
 
     public const VERBS = [
@@ -36,7 +37,7 @@ final class Labels
         'in_review' => 'en revisión', 'approved' => 'aprobada', 'rejected' => 'rechazada', 'received' => 'recibida', 'processed' => 'resuelta', 'closed' => 'cerrada',
         'published' => 'publicación', 'unpublished' => 'despublicación', 'restored' => 'restauración', 'activated' => 'activación',
         'scheduled' => 'programación', 'deactivated' => 'desactivación', 'unsubscribed' => 'baja', 'test_sent' => 'envío de prueba',
-        'exported' => 'exportación', 'downloaded' => 'descarga',
+        'exported' => 'exportación', 'downloaded' => 'descarga', 'accepted' => 'aplicada', 'discarded' => 'descartada', 'tested' => 'prueba de conexión', 'purged' => 'limpieza',
     ];
 
     public const ACTORS = ['user' => 'Usuario', 'system' => 'Sistema', 'provider' => 'Proveedor', 'customer' => 'Cliente'];

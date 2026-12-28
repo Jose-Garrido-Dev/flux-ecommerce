@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { getMenu, getStore } from "@/lib/catalog";
+import { getAssistant, getMenu, getStore } from "@/lib/catalog";
 import { getMenus, themeCss } from "@/lib/content";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -10,6 +10,7 @@ import { RevealObserver } from "@/components/motion/RevealObserver";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { WhatsAppButton } from "@/components/marketing/WhatsAppButton";
+import { AssistantBubble } from "@/components/assistant/AssistantBubble";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 /*
@@ -44,7 +45,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [store, menu, menus] = await Promise.all([getStore(), getMenu(), getMenus()]);
+  const [store, menu, menus, assistant] = await Promise.all([getStore(), getMenu(), getMenus(), getAssistant()]);
   const theme = themeCss(store?.theme);
 
   return (
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer store={store} menu={menu} links={menus.footer} />
           <CartDrawer />
           {store?.whatsapp && <WhatsAppButton config={store.whatsapp} />}
+          {assistant && <AssistantBubble config={assistant} raised={store?.whatsapp?.position === "right"} />}
         </CartProvider>
         <JsonLd data={organizationLd(store)} />
         <RevealObserver />

@@ -67,7 +67,7 @@ abstract class StorefrontController extends Controller
         return response()->json([
             'type' => 'about:blank',
             'title' => match ($status) {
-                401 => 'No autenticado', 404 => 'No encontrado', 409 => 'Conflicto', 429 => 'Demasiados intentos', default => 'Solicitud no válida',
+                401 => 'No autenticado', 404 => 'No encontrado', 409 => 'Conflicto', 429 => 'Demasiados intentos', 503 => 'Servicio no disponible', default => 'Solicitud no válida',
             },
             'status' => $status,
             'code' => $code,

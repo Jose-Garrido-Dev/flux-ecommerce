@@ -17,4 +17,7 @@ return [
 
     // Solicitudes por minuto por IP a la API pública
     'storefront_rate_limit' => (int) env('FLUX_STOREFRONT_RATE_LIMIT', 120),
+
+    // Segundos de espera máxima por respuesta del proveedor de IA
+    'ai_timeout' => (int) env('FLUX_AI_TIMEOUT', 60),
 ];

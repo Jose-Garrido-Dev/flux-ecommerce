@@ -35,7 +35,7 @@ Esta guía explica qué hay que instalar, qué hay que configurar y cómo dejar 
 | Worker | `php artisan queue:work` | Procesa las colas | servicio `worker` |
 | Scheduler | `php artisan schedule:work` | Tareas programadas (reservas vencidas, informes, respaldos) | servicio `scheduler` |
 
-**Todo corre en tu propio servidor.** La configuración por defecto no necesita contratar ningún servicio externo: ni Redis, ni S3, ni buscadores pagados. Redis, Meilisearch y S3 existen solo como opciones para tiendas muy grandes (sección 8.4). Los únicos servicios externos son los que el negocio necesita por naturaleza: pasarela de pago, courier y correo (sección 8).
+**Todo corre en tu propio servidor.** La configuración por defecto no necesita contratar ningún servicio externo: ni Redis, ni S3, ni buscadores pagados. Redis, Meilisearch y S3 existen solo como opciones para tiendas muy grandes (sección 8.5). Los únicos servicios externos son los que el negocio necesita por naturaleza: pasarela de pago, courier y correo (sección 8).
 
 La arquitectura completa, el esquema de base de datos y los flujos están en el documento de diseño técnico (ver [docs/arquitectura.md](arquitectura.md)).
 
@@ -203,18 +203,19 @@ Nunca subas archivos `.env` al repositorio: contienen claves. El `.gitignore` ya
 | `APP_LOCALE` | `es` | Idioma |
 | `FLUX_STOREFRONT_URL` | `https://www.mitienda.cl` | URL de la tienda; se usa para enlaces en correos y CORS |
 | `FLUX_STOREFRONT_INTERNAL_URL` | `http://storefront:3000` (Docker) | Dirección de la tienda vista desde el servidor. Laravel la usa para avisarle que refresque su caché al publicar páginas, menús o temas. Sin ella la tienda igual se actualiza sola en pocos minutos |
+| `FLUX_AI_TIMEOUT` | `60` | Segundos máximos de espera por cada llamada al proveedor de IA (Fase 12) |
 | `FLUX_REVALIDATE_SECRET` | texto largo aleatorio | Secreto compartido con Next.js. Sirve para dos cosas: refrescar páginas cuando cambian productos, y que el servidor de la tienda no quede limitado por `FLUX_STOREFRONT_RATE_LIMIT` (todas las visitas le llegan a Laravel desde la misma IP) |
 | `FLUX_STOREFRONT_RATE_LIMIT` | `120` | Consultas por minuto a la API pública permitidas a cada IP que **no** sea el servidor de la tienda |
 | `DB_CONNECTION` | `pgsql` | Motor de base de datos |
 | `DB_HOST` / `DB_PORT` | `postgres` / `5432` | En Docker el host es el nombre del servicio |
 | `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | | Credenciales de la base |
-| `CACHE_STORE` / `QUEUE_CONNECTION` / `SESSION_DRIVER` | `database` | Caché, colas y sesiones en la base de datos (sin servicios extra). `redis` solo si activas Redis (sección 8.4) |
+| `CACHE_STORE` / `QUEUE_CONNECTION` / `SESSION_DRIVER` | `database` | Caché, colas y sesiones en la base de datos (sin servicios extra). `redis` solo si activas Redis (sección 8.5) |
 | `SESSION_DOMAIN` | `.mitienda.cl` | Permite compartir la sesión entre `www` y `api` |
 | `SANCTUM_STATEFUL_DOMAINS` | `www.mitienda.cl,mitienda.cl` | Dominios del storefront que pueden iniciar sesión de clientes |
 | `MAIL_MAILER` | `smtp` | Forma de envío de correo |
 | `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_ENCRYPTION` | | Datos del proveedor SMTP (en desarrollo: `mailpit`, `1025`) |
 | `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME` | `ventas@mitienda.cl` | Remitente de los correos |
-| `SCOUT_DRIVER` | `database` | Motor de búsqueda. `meilisearch` solo si lo activas (sección 8.4) |
+| `SCOUT_DRIVER` | `database` | Motor de búsqueda. `meilisearch` solo si lo activas (sección 8.5) |
 | `FILESYSTEM_DISK` | `local` | Archivos en el disco del servidor. `s3` es opcional |
 | `REDIS_*`, `MEILISEARCH_*`, `AWS_*` | vacías | Solo si activas esos servicios opcionales |
 | `LOG_CHANNEL` / `LOG_LEVEL` | `stack` / `warning` | Registros. En producción `warning` o `error` |
@@ -473,7 +474,7 @@ Ninguna integración se considera operativa hasta que se prueba con credenciales
 | Transferencia bancaria | Pago manual | Datos de la cuenta bancaria de la empresa | Panel → Configuración → Pagos | Disponible (Fase 5). No usa servicios externos: el pago se confirma a mano en el panel |
 | Chilexpress / Starken / Blue Express | Cotizar, generar etiquetas y tracking | Contrato comercial y credenciales de API con cada courier | Panel → Logística → Couriers | Modo manual disponible (Fase 7): tarifas propias por zona y peso, número de seguimiento ingresado a mano y enlace al sitio del courier. Conexión por API: No verificada (faltan credenciales de prueba). Ver sección 8.3 |
 | Correo transaccional | Pedidos, pagos, despachos, devoluciones y cuenta del cliente | Cuenta SMTP (la de tu hosting sirve) o un proveedor (Resend, Postmark, Amazon SES, Brevo) y registros SPF, DKIM y DMARC en el DNS | Servidor en `backend/.env`; textos en *Correos → Plantillas* | Configurable vía `.env`; textos editables y prueba de envío desde el panel |
-| Proveedor de IA | Asistente y generación de contenido | API Key (por defecto Anthropic Claude) y presupuesto mensual | Panel → Configuración → IA | Pendiente (Fase 12) |
+| Proveedor de IA | Asistente de compradores, textos, SEO y lectura del análisis comercial | Clave de API de Anthropic (Claude), de OpenAI u otro servicio compatible, o un Ollama propio en la VPS (sin servicio externo) | Panel → Inteligencia → Configuración de IA | Disponible (Fase 12), apagado por defecto. **No verificada** hasta que pulses *Probar conexión* con tu clave. Ver sección 8.4 |
 | Facturación electrónica SII | Boletas y facturas | Proveedor certificado (Bsale, OpenFactura, Nubox, etc.) | Interfaz preparada | Fuera de alcance inicial |
 
 Los pasos exactos de cada integración se documentarán en `docs/integraciones/` cuando se implementen y verifiquen.
@@ -524,7 +525,32 @@ Después, en cada pedido pagado: **Crear despacho** → número de seguimiento �
 
 **Conexión por API con los couriers.** Cotizar en línea, generar etiquetas y leer el seguimiento automáticamente necesita las credenciales de prueba de cada courier (requieren contrato de empresa). Hasta que exista una prueba real, el panel muestra la conexión como **No verificada** y la tienda usa las tarifas propias. Cuando tengas las credenciales, guárdalas como secretos de GitHub Actions (no por chat) para implementar y probar la conexión.
 
-### 8.4 Servicios opcionales (no necesarios para empezar)
+### 8.4 Inteligencia artificial (Fase 12)
+
+La IA es **opcional y parte apagada**. Sin activarla la tienda funciona completa; el análisis comercial y la revisión SEO tampoco la necesitan.
+
+**Opción A: Claude (Anthropic), recomendada**
+1. Crea una cuenta en la consola de Anthropic (platform.claude.com), carga saldo y crea una clave de API. Fija también un límite de gasto allá.
+2. Panel → *Inteligencia → Configuración de IA*: proveedor *Claude (Anthropic)*, modelo `claude-opus-5-6` (el más capaz) o `claude-haiku-5-5` (el más económico), pega la clave, copia los precios por millón de tokens de la página de precios de Anthropic, el valor del dólar y un presupuesto mensual en pesos.
+3. Guarda y pulsa **Probar conexión**. Debe quedar *Verificada*.
+
+**Opción B: un modelo propio en tu VPS (Ollama), sin servicio externo**
+```bash
+docker run -d --name ollama --restart unless-stopped --network flux_default -v ollama:/root/.ollama ollama/ollama
+docker exec ollama ollama pull qwen2.5:7b
+```
+En el panel: proveedor *Compatible con OpenAI*, dirección `http://ollama:11434/v1`, modelo `qwen2.5:7b`, sin clave y precios en 0. Necesita al menos 8 GB de RAM libres y responde lento sin GPU: sirve para textos del panel, pero para el asistente de la tienda conviene la opción A. *No verificada en un servidor real.*
+
+**Opción C: OpenAI u otro compatible**: proveedor *Compatible con OpenAI*, dirección `https://api.openai.com/v1` (o la del servicio), modelo y clave.
+
+**Servidor**
+- Salida HTTPS hacia `api.anthropic.com` (opción A) o el servicio elegido.
+- `FLUX_AI_TIMEOUT` en `backend/.env`: segundos máximos por llamada (60 por defecto).
+- El scheduler ejecuta cada noche a las 03:30 `ai:purge`: borra conversaciones del asistente sin actividad por más días que los configurados (90 por defecto) y el historial de uso de más de 13 meses.
+
+**Seguridad.** La clave se guarda cifrada con `APP_KEY` y nunca vuelve a mostrarse. El asistente de la tienda solo consulta datos (productos, stock, envíos, políticas y el pedido del propio cliente): no puede crear pedidos, cambiar precios ni aplicar descuentos. Las sugerencias de textos nunca se guardan sin que alguien las revise y aplique. El presupuesto mensual detiene toda la IA al alcanzarse.
+
+### 8.5 Servicios opcionales (no necesarios para empezar)
 
 Por defecto Flux no usa ninguno de estos servicios. Solo valen la pena en tiendas con mucho tráfico o catálogos muy grandes, y los tres **pueden correr en tu misma VPS** sin contratar nada:
 
@@ -642,7 +668,14 @@ El detalle de cada pantalla está en los manuales del panel: *Cupones*, *Promoci
 
 Las fechas del tablero y los informes usan la zona horaria de `FLUX_DISPLAY_TIMEZONE` (por defecto `America/Santiago`). Las cifras son de gestión: no reemplazan la contabilidad ni las declaraciones al SII, y la tienda **no emite boletas ni facturas electrónicas** (queda una interfaz preparada para conectar un emisor certificado más adelante).
 
-## 10. Pruebas y calidad
+### 9.8 Inteligencia artificial (Fase 12)
+
+1. Configura el proveedor como en la sección 8.4 y pulsa **Probar conexión**.
+2. Marca las funciones que quieras: asistente de compradores, textos de catálogo y blog, SEO y lectura del análisis comercial.
+3. Para el asistente revisa nombre, bienvenida, indicaciones y las fuentes de conocimiento (guía de tallas, envíos, cambios y preguntas frecuentes). Sin ellas el asistente dirá que la tienda no publicó esa información.
+4. **Inteligencia → Centro de IA** muestra el gasto del mes, el uso y lo pendiente. **Sugerencias de IA** guarda lo propuesto para revisar. **Conversaciones del asistente** muestra quién pidió hablar con una persona: revísalo a diario, porque el asistente entrega tus datos de contacto pero no avisa por su cuenta.
+5. **Inteligencia → Análisis comercial** y **Revisión SEO** funcionan sin IA.
+
 
 ```bash
 # Backend

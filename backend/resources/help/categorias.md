@@ -29,6 +29,9 @@
 - Mantén pocas categorías principales (6 a 10) para que el menú sea claro.
 - Usa marcas y atributos para filtrar en vez de crear categorías muy específicas.
 
+## Sugerir con IA
+Si la IA está activa (*Inteligencia → Configuración de IA*), junto a las descripciones, resúmenes, metatítulos y metadescripciones aparece **Sugerir con IA**. Muestra el texto actual y el propuesto, puedes ajustarlo y **Aplicar** lo copia al campo; se guarda recién al presionar **Guardar**. Ver el manual *Sugerencias de IA*.
+
 ## Relaciones con otros módulos
 - **Productos** tienen una categoría principal y pueden estar en otras secundarias.
 - **Importar productos** crea categorías con la ruta `Ropa > Poleras` si activas esa opción.

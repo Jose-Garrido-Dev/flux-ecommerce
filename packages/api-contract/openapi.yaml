@@ -772,6 +772,60 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [path], properties: { path: { type: string } } } } } }
       responses:
         "200": { description: OK }
+  /storefront/v1/assistant:
+    get:
+      summary: Configuración pública del asistente de compradores (Fase 12). `data` es null si está apagado o sin configurar
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: [object, "null"]
+                    properties:
+                      name: { type: string }
+                      welcome_message: { type: string }
+                      max_message_chars: { type: integer }
+  /storefront/v1/assistant/messages:
+    post:
+      summary: Envía un mensaje al asistente. Solo consulta datos; nunca crea ni cambia pedidos, pagos, precios, stock ni descuentos
+      parameters:
+        - { name: X-Assistant-Token, in: header, schema: { type: string }, description: Token de la conversación. Sin él se crea una nueva y la respuesta trae `token` (la tienda lo guarda en la cookie httpOnly `flux_asistente` y lo quita de la respuesta) }
+        - { name: X-Flux-Client-IP, in: header, schema: { type: string }, description: IP real del visitante para los límites (solo se guarda cifrada) }
+      security: [{}, { customerToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, description: Largo máximo según `max_message_chars` }
+                order_token: { type: string, pattern: "^[A-Za-z0-9_-]+$", description: Enlace privado del pedido, para consultar su estado sin sesión }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      conversation_id: { type: string, format: uuid }
+                      reply: { type: string }
+                      products: { type: array, maxItems: 4, items: { $ref: "#/components/schemas/ProductCard" } }
+                      handoff: { type: boolean, description: true si el asistente derivó a una persona (los canales de contacto van en `reply`) }
+                  token: { type: [string, "null"] }
+        "404": { description: assistant_disabled, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "422": { description: Mensaje vacío, muy largo o enlace de pedido inválido }
+        "429": { description: rate_limited (incluye `retry_after` en segundos), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+        "503": { description: assistant_unavailable (presupuesto agotado, IA apagada o error del proveedor), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
 components:
   securitySchemes:
     customerToken:

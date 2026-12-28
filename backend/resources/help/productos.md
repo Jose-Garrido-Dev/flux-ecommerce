@@ -76,6 +76,9 @@ Selecciona productos en el listado para **publicar**, **despublicar** o **archiv
 - Cambiar la URL amigable de un producto publicado rompe los enlaces compartidos.
 - El costo es confidencial: solo lo ven roles con acceso al catálogo.
 
+## Sugerir con IA
+Si la IA está activa (*Inteligencia → Configuración de IA*), junto a las descripciones, resúmenes, metatítulos y metadescripciones aparece **Sugerir con IA**. Muestra el texto actual y el propuesto, puedes ajustarlo y **Aplicar** lo copia al campo; se guarda recién al presionar **Guardar**. Ver el manual *Sugerencias de IA*.
+
 ## Relaciones con otros módulos
 - **Categorías, marcas y atributos** organizan y filtran el catálogo.
 - **Inventario** lleva el stock de cada variante por bodega (ver *Inventario → Existencias*).

@@ -7,6 +7,7 @@ use App\Filament\Forms\MediaUpload;
 use App\Filament\Resources\BlogPosts\Pages\CreateBlogPost;
 use App\Filament\Resources\BlogPosts\Pages\EditBlogPost;
 use App\Filament\Resources\BlogPosts\Pages\ListBlogPosts;
+use App\Filament\Support\AiFieldAction;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -67,14 +68,18 @@ class BlogPostResource extends Resource
                         ->prefix('/blog/')
                         ->helperText('Si la cambias en un artículo publicado, la dirección antigua redirige a la nueva.'),
                     Textarea::make('excerpt')->label('Resumen')->rows(2)->maxLength(300)
+                        ->hintAction(AiFieldAction::make('blog_post', 'excerpt'))
                         ->helperText('Se muestra en el listado del blog y al compartir.'),
                     MarkdownEditor::make('body')->label('Contenido')->required()->maxLength(100000)
+                        ->hintAction(AiFieldAction::make('blog_post', 'body', 'Proponer estructura con IA'))
                         ->toolbarButtons([['bold', 'italic', 'link'], ['heading', 'bulletList', 'orderedList', 'blockquote', 'table'], ['undo', 'redo']])
                         ->helperText('Formato simple: títulos, negrita, listas, enlaces y tablas. Las imágenes van en la imagen destacada.'),
                 ]),
                 Section::make('SEO')->collapsed()->columns(2)->schema([
-                    TextInput::make('seo_title')->label('Metatítulo')->maxLength(70)->helperText('Si queda vacío se usa el título.'),
-                    TextInput::make('seo_description')->label('Metadescripción')->maxLength(160)->helperText('Si queda vacía se usa el resumen.'),
+                    TextInput::make('seo_title')->label('Metatítulo')->maxLength(70)->helperText('Si queda vacío se usa el título.')
+                        ->hintAction(AiFieldAction::make('blog_post', 'seo_title')),
+                    TextInput::make('seo_description')->label('Metadescripción')->maxLength(160)->helperText('Si queda vacía se usa el resumen.')
+                        ->hintAction(AiFieldAction::make('blog_post', 'seo_description')),
                 ]),
             ]),
             Grid::make(1)->columnSpan(1)->schema([
