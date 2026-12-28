@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Import;
 
+use App\Support\Security\SpreadsheetSafe;
 use Generator;
 use OpenSpout\Common\Entity\Cell\DateTimeCell;
 use OpenSpout\Reader\CSV\Options as CsvOptions;
@@ -48,7 +49,8 @@ final class SpreadsheetReader
                             return (string) (int) $v;
                         }
 
-                        return trim((string) $v);
+                        // Quita el apóstrofo de protección que agrega la exportación en CSV
+                        return SpreadsheetSafe::unescape(trim((string) $v));
                     }, $row->getCells());
 
                     // Quita la marca BOM que agrega Excel al inicio del archivo

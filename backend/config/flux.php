@@ -20,4 +20,10 @@ return [
 
     // Segundos de espera máxima por respuesta del proveedor de IA
     'ai_timeout' => (int) env('FLUX_AI_TIMEOUT', 60),
+
+    // Verificación en dos pasos del panel: sensitive (finanzas, pagos, usuarios y configuración), all u off
+    'admin_mfa' => env('FLUX_ADMIN_MFA', 'sensitive'),
+
+    // Cabecera Strict-Transport-Security (HSTS) cuando la petición llega por HTTPS
+    'hsts' => (bool) env('FLUX_HSTS', true),
 ];

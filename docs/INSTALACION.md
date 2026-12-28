@@ -210,7 +210,11 @@ Nunca subas archivos `.env` al repositorio: contienen claves. El `.gitignore` ya
 | `DB_HOST` / `DB_PORT` | `postgres` / `5432` | En Docker el host es el nombre del servicio |
 | `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | | Credenciales de la base |
 | `CACHE_STORE` / `QUEUE_CONNECTION` / `SESSION_DRIVER` | `database` | Caché, colas y sesiones en la base de datos (sin servicios extra). `redis` solo si activas Redis (sección 8.5) |
-| `SESSION_DOMAIN` | `.mitienda.cl` | Permite compartir la sesión entre `www` y `api` |
+| `SESSION_DOMAIN` | vacío | Vacío deja la cookie del panel solo en el dominio del backend. La tienda no la necesita: los clientes usan su propio token |
+| `SESSION_SECURE_COOKIE` | `true` en producción | La cookie de sesión solo viaja por HTTPS. Si no se define, se activa sola cuando `APP_URL` empieza con `https://` |
+| `SESSION_LIFETIME` | `120` | Minutos sin actividad antes de cerrar la sesión del panel |
+| `FLUX_ADMIN_MFA` | `sensitive` | Verificación en dos pasos del panel: `sensitive` (obligatoria para quien ve finanzas, mueve pagos, configura o administra usuarios), `all` (todos) u `off` (solo desarrollo). Ver sección 9.9 |
+| `FLUX_HSTS` | `true` | Envía la cabecera HSTS por HTTPS: el navegador no vuelve a abrir el sitio por HTTP durante un año. Desactívala solo si el dominio aún no tiene certificado |
 | `SANCTUM_STATEFUL_DOMAINS` | `www.mitienda.cl,mitienda.cl` | Dominios del storefront que pueden iniciar sesión de clientes |
 | `MAIL_MAILER` | `smtp` | Forma de envío de correo |
 | `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_ENCRYPTION` | | Datos del proveedor SMTP (en desarrollo: `mailpit`, `1025`) |
@@ -460,6 +464,13 @@ FLUX_VERSION=0.2.0 ./infra/scripts/deploy.sh
 ```
 
 `deploy.sh` respalda primero, construye, migra, limpia cachés, reinicia y verifica salud. Si algo falla, vuelve a la versión anterior con `git checkout` y restaura el respaldo.
+
+**Avisos de seguridad de las dependencias.** Antes de publicar una versión nueva, revisa que no haya paquetes con fallas conocidas (los dos deben decir 0):
+
+```bash
+cd backend && composer audit
+cd ../storefront && npm audit --omit=dev
+```
 
 ## 8. Servicios externos
 

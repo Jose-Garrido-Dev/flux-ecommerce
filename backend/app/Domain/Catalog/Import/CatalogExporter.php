@@ -6,6 +6,7 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Inventory\Models\Warehouse;
+use App\Support\Security\SpreadsheetSafe;
 use Illuminate\Database\Eloquent\Builder;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
@@ -34,10 +35,10 @@ class CatalogExporter
         $query ??= Product::query();
         $query->with(['brand', 'primaryCategory', 'categories', 'taxClass', 'variants.prices', 'variants.attributeValues.attribute', 'variants.inventoryItem', 'variants.levels'])
             ->orderBy('id')
-            ->chunk(200, function ($products) use ($writer) {
+            ->chunk(200, function ($products) use ($writer, $format) {
                 foreach ($products as $product) {
                     foreach ($product->variants as $variant) {
-                        $writer->addRow(Row::fromValues($this->row($product, $variant)));
+                        $writer->addRow(SpreadsheetSafe::row($this->row($product, $variant), $format === 'csv'));
                     }
                 }
             });

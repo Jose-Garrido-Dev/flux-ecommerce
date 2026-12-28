@@ -97,10 +97,14 @@ use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Filament\Resources\Warehouses\Pages\ManageWarehouses;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Filament\Auth\Pages\EditProfile;
+use Filament\Auth\Pages\Login;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\Feature\Ai\FakeAiProvider;
 use Tests\Feature\Ai\UsesAi;
 use Tests\Feature\Catalog\CatalogBuilder;
@@ -460,5 +464,32 @@ class SpanishOnlyModalsTest extends TestCase
         $this->assertSame([], array_values(array_unique($this->problems)),
             "Texto en inglés en modales o validaciones:\n".implode("\n", array_unique($this->problems)));
         $this->assertNotEmpty($ai->requests);
+    }
+
+    public function test_security_screens_and_modals_are_in_spanish(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->create(['status' => 'active', 'password' => 'clave-segura-123']);
+        $admin->assignRole('super-admin');
+        $other = User::factory()->create(['status' => 'active']);
+        $other->assignRole('finance');
+        $other->saveAppAuthenticationSecret(app(Google2FA::class)->generateSecretKey(32));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        // Ingreso con verificación en dos pasos: pantalla del código y código incorrecto
+        $this->check('Ingreso: código', Livewire::test(Login::class)
+            ->set('data.email', $other->email)->set('data.password', 'password')->call('authenticate'));
+        $this->check('Ingreso: contraseña incorrecta', Livewire::test(Login::class)
+            ->set('data.email', $admin->email)->set('data.password', 'mala')->call('authenticate'));
+
+        $this->actingAs($admin);
+        $this->check('Mi perfil', Livewire::test(EditProfile::class));
+        $this->check('Mi perfil: activar dos pasos', Livewire::test(EditProfile::class)->mountAction('setUpAppAuthentication'));
+        $this->check('Usuarios: restablecer dos pasos', Livewire::test(ManageUsers::class)->mountTableAction('reset_mfa', $other));
+        $this->check('Usuarios: nuevo (vacío)', Livewire::test(ManageUsers::class)
+            ->callAction('create', ['name' => '', 'email' => 'x', 'password' => 'corta']));
+
+        $this->assertSame([], array_values(array_unique($this->problems)),
+            "Texto en inglés en modales o validaciones:\n".implode("\n", array_unique($this->problems)));
     }
 }

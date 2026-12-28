@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -74,7 +75,13 @@ class MeController extends StorefrontController
             'current_password' => ['required', 'string'],
             'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
         ]);
+        $key = 'customer-password:'.$customer->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return response()->json(['message' => 'Demasiados intentos. Espera unos minutos.', 'errors' => ['current_password' => ['Demasiados intentos. Espera unos minutos.']]], 429);
+        }
         if (! Hash::check($data['current_password'], $customer->password)) {
+            RateLimiter::hit($key, 300);
+
             return response()->json(['message' => 'La contraseña actual no es correcta.', 'errors' => ['current_password' => ['La contraseña actual no es correcta.']]], 422);
         }
         $customer->update(['password' => $data['password']]);

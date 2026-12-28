@@ -34,6 +34,13 @@ class AuthController extends StorefrontController
             'marketing_opt_in' => ['nullable', 'boolean'],
         ], ['accepts_terms.accepted' => 'Debes aceptar los términos y condiciones.']);
 
+        // Fase 13: evita crear cuentas en masa desde una misma IP
+        $registerKey = 'customer-register:'.self::clientIp($request);
+        if (RateLimiter::tooManyAttempts($registerKey, 10)) {
+            return $this->problem(429, 'too_many_attempts', 'Demasiados registros desde esta conexión. Intenta más tarde.');
+        }
+        RateLimiter::hit($registerKey, 3600);
+
         if (Customer::withTrashed()->where('email', Customer::normalizeEmail($data['email']))->exists()) {
             return $this->validationProblem('email', 'Ya existe una cuenta con este correo. Ingresa o recupera tu contraseña.');
         }
@@ -62,20 +69,35 @@ class AuthController extends StorefrontController
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:190'], 'password' => ['required', 'string', 'max:200']]);
         $key = 'customer-login:'.Customer::normalizeEmail($data['email']).'|'.self::clientIp($request);
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            return $this->problem(429, 'too_many_attempts', 'Demasiados intentos. Espera '.RateLimiter::availableIn($key).' segundos y vuelve a intentarlo.');
+        // Fase 13: además, tope por cuenta sin importar la IP (ataques repartidos entre muchas conexiones)
+        $accountKey = 'customer-login-account:'.Customer::normalizeEmail($data['email']);
+        foreach ([[$key, 5], [$accountKey, 20]] as [$limitKey, $max]) {
+            if (RateLimiter::tooManyAttempts($limitKey, $max)) {
+                return $this->problem(429, 'too_many_attempts', 'Demasiados intentos. Espera '.RateLimiter::availableIn($limitKey).' segundos y vuelve a intentarlo.');
+            }
         }
 
         $customer = Customer::query()->where('email', Customer::normalizeEmail($data['email']))->first();
-        if (! $customer || ! Hash::check($data['password'], $customer->password) || $customer->status !== 'active') {
+        // Si la cuenta no existe se compara igual contra un hash, para que el tiempo de respuesta no revele qué correos están registrados
+        $passwordOk = Hash::check($data['password'], $customer?->password ?? self::dummyHash());
+        if (! $customer || ! $passwordOk || $customer->status !== 'active') {
             RateLimiter::hit($key, 60);
+            RateLimiter::hit($accountKey, 3600);
 
             return $this->validationProblem('email', 'El correo o la contraseña no son correctos.');
         }
         RateLimiter::clear($key);
+        RateLimiter::clear($accountKey);
         $customer->forceFill(['last_login_at' => now()])->save();
 
         return $this->loggedIn($request, $customer, $carts);
+    }
+
+    private static function dummyHash(): string
+    {
+        static $hash = null;
+
+        return $hash ??= Hash::make('flux-cuenta-inexistente');
     }
 
     public function logout(Request $request): JsonResponse

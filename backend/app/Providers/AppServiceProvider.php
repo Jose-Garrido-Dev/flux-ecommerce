@@ -76,12 +76,17 @@ use App\Policies\StockMovementPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\WarehousePolicy;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -95,6 +100,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Detecta en desarrollo consultas N+1 y atributos no rellenables
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Contraseñas del panel (incluida la página Mi perfil): mínimo 12 caracteres con letras y números
+        Password::defaults(fn () => Password::min(12)->letters()->numbers());
 
         // El servidor Next.js hace las consultas en nombre de todos los visitantes desde una sola IP:
         // se identifica con el secreto compartido y no se limita. Cualquier otro cliente sí.
@@ -154,5 +162,33 @@ class AppServiceProvider extends ServiceProvider
 
         // El superadministrador técnico tiene todos los permisos
         Gate::before(fn ($user) => $user->hasRole('super-admin') ? true : null);
+
+        $this->auditAdminLogins();
+    }
+
+    /** Fase 13: ingresos, salidas e intentos fallidos al panel quedan en Auditoría. */
+    private function auditAdminLogins(): void
+    {
+        Event::listen(function (Login $event) {
+            if ($event->guard !== 'web' || ! $event->user instanceof User) {
+                return;
+            }
+            $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            app(AuditLogger::class)->record('User.login', $event->user);
+        });
+
+        Event::listen(function (Logout $event) {
+            if ($event->guard === 'web' && $event->user instanceof User) {
+                app(AuditLogger::class)->record('User.logout', $event->user);
+            }
+        });
+
+        Event::listen(function (Failed $event) {
+            if ($event->guard !== 'web') {
+                return;
+            }
+            $email = mb_substr((string) ($event->credentials['email'] ?? ''), 0, 190);
+            app(AuditLogger::class)->record('User.login_failed', $event->user instanceof User ? $event->user : null, [], ['email' => $email], 'failure');
+        });
     }
 }
