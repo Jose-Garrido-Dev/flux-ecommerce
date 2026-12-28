@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { API_BASE } from "./api";
-import { CART_COOKIE, SESSION_COOKIE } from "./session";
+import { ASSISTANT_COOKIE, CART_COOKIE, SESSION_COOKIE } from "./session";
 
 export type StoreResponse<T = unknown> = { status: number; body: T };
 
@@ -16,6 +16,7 @@ export async function storeRequest<T = unknown>(
   const jar = await cookies();
   const cart = jar.get(CART_COOKIE)?.value;
   const session = jar.get(SESSION_COOKIE)?.value;
+  const assistant = path.startsWith("/assistant") ? jar.get(ASSISTANT_COOKIE)?.value : undefined;
 
   const res = await fetch(`${API_BASE}/api/storefront/v1${path}`, {
     method: init.method ?? "GET",
@@ -26,6 +27,7 @@ export async function storeRequest<T = unknown>(
       "X-Flux-Client-IP": await clientIp(),
       ...(cart ? { "X-Cart-Token": cart } : {}),
       ...(session ? { Authorization: `Bearer ${session}` } : {}),
+      ...(assistant ? { "X-Assistant-Token": assistant } : {}),
       ...init.headers,
     },
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,

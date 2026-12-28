@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { storeRequest } from "@/lib/store-api";
-import { CART_COOKIE, CART_DAYS, SESSION_COOKIE, SESSION_DAYS, cookieOptions } from "@/lib/session";
+import { ASSISTANT_COOKIE, ASSISTANT_DAYS, CART_COOKIE, CART_DAYS, SESSION_COOKIE, SESSION_DAYS, cookieOptions } from "@/lib/session";
 
 /**
  * Puente entre el navegador y la API de Laravel para el carrito, el checkout y Mi Cuenta.
@@ -24,6 +24,7 @@ const ALLOWED: Record<string, RegExp[]> = {
     /^me\/orders\/[0-9a-f-]{36}\/returns\/[0-9a-f-]{36}\/cancel$/,
     /^auth\/(register|login|logout|forgot-password|reset-password|verify-email|resend-verification)$/,
     /^me\/addresses$/,
+    /^assistant\/messages$/,
   ],
   PATCH: [/^cart\/items\/[^/]{1,64}$/, /^me$/, /^me\/addresses\/\d+$/],
   PUT: [/^me\/password$/],
@@ -61,6 +62,11 @@ async function handle(request: NextRequest, { params }: Params) {
   const jar = await cookies();
   const payload = { ...result.body };
   const data = payload.data as Record<string, unknown> | undefined;
+
+  // Conversación nueva con el asistente: el token queda en una cookie httpOnly
+  if (path === "assistant/messages" && typeof payload.token === "string") {
+    jar.set(ASSISTANT_COOKIE, payload.token, cookieOptions(ASSISTANT_DAYS));
+  }
 
   // Carrito nuevo: Laravel entrega el token una sola vez
   if (path === "cart/items" && typeof payload.token === "string") {

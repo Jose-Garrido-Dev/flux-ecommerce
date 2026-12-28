@@ -32,11 +32,11 @@ class RolesAndPermissionsSeeder extends Seeder
     public const ROLES = [
         'super-admin' => ['label' => 'Superadministrador técnico', 'grant' => '*'],
         'store-admin' => ['label' => 'Administrador de tienda', 'grant' => ['*' => ['view', 'create', 'update', 'archive', 'export', 'import']], 'deny' => ['system', 'roles'], 'special' => '*'],
-        'catalog-manager' => ['label' => 'Gestor de productos', 'grant' => ['products' => '*', 'categories' => '*', 'brands' => '*', 'attributes' => '*', 'media' => '*', 'seo' => '*', 'reviews' => ['view'], 'dashboard' => ['view']], 'special' => ['reviews.moderate']],
+        'catalog-manager' => ['label' => 'Gestor de productos', 'grant' => ['products' => '*', 'categories' => '*', 'brands' => '*', 'attributes' => '*', 'media' => '*', 'seo' => '*', 'ai' => ['view', 'create', 'update'], 'reviews' => ['view'], 'dashboard' => ['view']], 'special' => ['reviews.moderate']],
         'inventory' => ['label' => 'Inventario', 'grant' => ['inventory' => '*', 'warehouses' => '*', 'products' => ['view'], 'dashboard' => ['view']]],
         'sales' => ['label' => 'Ventas', 'grant' => ['orders' => ['view', 'update', 'export'], 'customers' => ['view'], 'payments' => ['view'], 'returns' => ['view', 'update'], 'dashboard' => ['view']], 'special' => ['orders.cancel', 'returns.approve']],
         'logistics' => ['label' => 'Logística', 'grant' => ['shipping' => '*', 'orders' => ['view'], 'returns' => ['view', 'update'], 'dashboard' => ['view']], 'special' => ['orders.fulfill', 'shipping.dispatch']],
-        'marketing' => ['label' => 'Marketing', 'grant' => ['coupons' => '*', 'promotions' => '*', 'marketing' => '*', 'content' => '*', 'media' => '*', 'seo' => '*', 'dashboard' => ['view']], 'special' => ['marketing.send', 'content.publish']],
+        'marketing' => ['label' => 'Marketing', 'grant' => ['coupons' => '*', 'promotions' => '*', 'marketing' => '*', 'content' => '*', 'media' => '*', 'seo' => '*', 'ai' => ['view', 'create', 'update'], 'dashboard' => ['view']], 'special' => ['marketing.send', 'content.publish']],
         'customer-service' => ['label' => 'Atención al cliente', 'grant' => ['customers' => ['view', 'update'], 'orders' => ['view'], 'returns' => ['view', 'create', 'update'], 'reviews' => ['view', 'update'], 'dashboard' => ['view']], 'special' => ['reviews.moderate']],
         'finance' => ['label' => 'Finanzas', 'grant' => ['finance' => '*', 'reports' => '*', 'payments' => ['view', 'export'], 'refunds' => ['view', 'create', 'export'], 'orders' => ['view', 'export'], 'dashboard' => ['view']], 'special' => ['payments.confirm', 'payments.reconcile', 'refunds.process']],
     ];

@@ -2,6 +2,11 @@
 
 namespace Tests\Feature\Language;
 
+use App\Domain\Ai\Models\AiConversation;
+use App\Domain\Ai\Models\AiReport;
+use App\Domain\Ai\Models\AiRequest;
+use App\Domain\Ai\Models\AiSetting;
+use App\Domain\Ai\Models\AiSuggestion;
 use App\Domain\Cart\Services\CartService;
 use App\Domain\Catalog\Models\Attribute;
 use App\Domain\Catalog\Models\Brand;
@@ -37,6 +42,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Tests\Feature\Catalog\CatalogBuilder;
 use Tests\TestCase;
 
@@ -125,6 +131,23 @@ class SpanishOnlyAdminTest extends TestCase
         OperatingCost::query()->create(['category' => 'rent', 'description' => 'Arriendo', 'amount' => 100000, 'incurred_on' => now()->toDateString(), 'created_by' => $admin->id]);
         ReportExport::query()->create(['user_id' => $admin->id, 'report' => 'sales_by_period', 'format' => 'xlsx', 'params' => ['from' => '2026-12-01', 'to' => '2026-12-15'], 'status' => 'completed', 'rows' => 15, 'path' => 'reports/x.xlsx', 'finished_at' => now()]);
         ReportExport::query()->create(['user_id' => $admin->id, 'report' => 'vat', 'format' => 'pdf', 'status' => 'failed', 'error' => 'No se pudo generar el informe. Revisa el registro del servidor.']);
+
+        // IA: activa (sin llamar a un proveedor), con historial, sugerencia, conversación y lectura comercial
+        AiSetting::query()->create(['enabled' => true, 'provider' => 'anthropic', 'model' => 'claude-opus-5-6', 'api_key' => 'x',
+            'features' => array_keys(AiSetting::FEATURES), 'tools' => array_keys(AiSetting::TOOLS), 'monthly_budget' => 20000,
+            'price_input_usd' => 4, 'price_output_usd' => 20, 'usd_rate' => 950, 'last_check_at' => now(), 'last_check_message' => 'Anthropic rechazó la clave de API (no es válida o fue revocada).']);
+        foreach (['ok', 'error', 'blocked', 'invalid_output'] as $i => $status) {
+            AiRequest::query()->create(['feature' => array_keys(AiRequest::FEATURES)[$i], 'actor_type' => array_keys(AiRequest::ACTORS)[$i], 'model' => 'claude-opus-5-6',
+                'status' => $status, 'input_tokens' => 1200, 'output_tokens' => 300, 'cost_estimate' => 10.5, 'duration_ms' => 2300, 'created_at' => now()]);
+        }
+        AiSuggestion::query()->create(['target_type' => 'product', 'target_id' => $product->id, 'field' => 'seo_title', 'kind' => 'product.seo_title',
+            'suggested_value' => 'Polera de algodón para el día a día', 'status' => 'pending', 'requested_by' => $admin->id]);
+        $chat = AiConversation::query()->create(['uuid' => (string) Str::uuid(), 'token_hash' => 'x', 'customer_id' => $customer->id,
+            'message_count' => 2, 'handoff_requested_at' => now(), 'last_activity_at' => now()]);
+        $chat->messages()->create(['role' => 'user', 'content' => '¿Tienen poleras?', 'created_at' => now()]);
+        $chat->messages()->create(['role' => 'assistant', 'content' => 'Sí, la Polera.', 'tool_calls' => [['name' => 'search_products', 'ok' => true]], 'created_at' => now()]);
+        AiReport::query()->create(['period_start' => now()->subDays(30)->toDateString(), 'period_end' => now()->toDateString(), 'snapshot' => [],
+            'content' => '- Reponer poleras.', 'created_by' => $admin->id]);
 
         $records = [
             'orders' => $order, 'returns' => $return, 'email-templates' => EmailTemplate::query()->where('key', 'order_placed')->first(), 'customers' => $customer, 'shipments' => $shipment,

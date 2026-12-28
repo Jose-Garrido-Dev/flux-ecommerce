@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\Storefront\V1\AssistantController;
 use App\Http\Controllers\Api\Storefront\V1\AuthController;
 use App\Http\Controllers\Api\Storefront\V1\BlogController;
 use App\Http\Controllers\Api\Storefront\V1\CartController;
@@ -57,6 +58,10 @@ Route::prefix('storefront/v1')->middleware('throttle:storefront')->group(functio
     });
 
     Route::get('/geo/regions', [GeoController::class, 'regions']);
+
+    // Asistente de compradores (Fase 12). Sus límites van por IP real del comprador y por conversación (ShoppingAssistant)
+    Route::get('/assistant', [AssistantController::class, 'show']);
+    Route::post('/assistant/messages', [AssistantController::class, 'message']);
 
     // Carrito: el navegador solo envía SKU y cantidad (el token va en X-Cart-Token)
     Route::get('/cart', [CartController::class, 'show']);

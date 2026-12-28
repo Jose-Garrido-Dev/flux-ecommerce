@@ -23,6 +23,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Agregado
 
+- Fase 12 (inteligencia artificial), apagada por defecto:
+  - **Inteligencia → Configuración de IA**: Claude (SDK oficial de Anthropic) o cualquier servicio compatible con OpenAI, incluido un Ollama propio en el servidor. Clave cifrada, **Probar conexión**, funciones por separado, consultas permitidas al asistente, fuentes de conocimiento, límites y días de retención.
+  - Presupuesto mensual en pesos con precios por millón de tokens y valor del dólar configurables; al alcanzarlo la IA se detiene. Límites por visitante, conversación y usuario del panel.
+  - **Centro de IA**, **Historial de IA** (sin textos ni datos personales, 13 meses) y **Conversaciones del asistente** con derivación a una persona.
+  - Asistente de compradores en la tienda con 10 consultas de solo lectura; nunca crea ni cambia pedidos, pagos, precios, stock ni descuentos. El contenido de los productos se trata como dato.
+  - **Sugerir con IA** en descripciones, resúmenes, metatítulos y metadescripciones de productos, categorías y blog, y *Proponer estructura* del blog, con comparación antes/después. **Sugerencias de IA** para revisar, aplicar o descartar.
+  - **Análisis comercial** (baja rotación, demanda, inventario, compras conjuntas, candidatos a promoción) y **Revisión SEO**, calculados sin IA, con lectura opcional de la IA sobre cifras agregadas.
+  - Tarea nocturna `ai:purge` y variable `FLUX_AI_TIMEOUT`.
+  - Manuales del panel: Centro de IA, Configuración de IA, Sugerencias de IA, Conversaciones del asistente, Análisis comercial y Revisión SEO.
+
 - Fase 11 (finanzas y reportes):
   - **Inicio → Tablero** completo: ingresos de hoy, ayer, la semana, el mes y el año con variación; indicadores del período comparados con el anterior y definición de cada uno; pedidos por estado, agotados, bajo stock y carritos abandonados identificables; gráficos de ventas, categorías, medios de pago, métodos de envío, estados, regiones y clientes; 10 productos más y menos vendidos; embudo de compra desde el carrito; alertas accionables con enlace; actividad reciente.
   - Período (hoy, ayer, 7 y 30 días, mes actual y anterior, año, rango personalizado) en hora de Chile. Solo cuentan los pedidos con pago confirmado.

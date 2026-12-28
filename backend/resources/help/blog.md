@@ -14,3 +14,6 @@
 
 ## Categorías
 Usa **Categorías del blog** en el listado de artículos. Una categoría con artículos no se puede eliminar.
+
+## Sugerir con IA
+Si la IA está activa (*Inteligencia → Configuración de IA*), junto al resumen, el metatítulo y la metadescripción (y *Proponer estructura con IA* en el contenido) aparece **Sugerir con IA**. Muestra el texto actual y el propuesto, puedes ajustarlo y **Aplicar** lo copia al campo; se guarda recién al presionar **Guardar**. Ver el manual *Sugerencias de IA*.

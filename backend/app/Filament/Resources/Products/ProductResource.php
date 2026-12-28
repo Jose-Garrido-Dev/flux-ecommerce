@@ -15,6 +15,7 @@ use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\RelationManagers\MediaRelationManager;
 use App\Filament\Resources\Products\RelationManagers\RelatedProductsRelationManager;
 use App\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
+use App\Filament\Support\AiFieldAction;
 use App\Filament\Support\InventoryActions;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -112,8 +113,10 @@ class ProductResource extends Resource
                             TextInput::make('barcode')->label('Código de barras')->maxLength(64),
                         ]),
                         Textarea::make('short_description')->label('Descripción corta')->maxLength(500)->rows(2)->columnSpanFull()
+                            ->hintAction(AiFieldAction::make('product', 'short_description'))
                             ->helperText('Aparece junto al precio en la ficha y en buscadores.'),
                         RichEditor::make('description')->label('Descripción completa')->columnSpanFull()
+                            ->hintAction(AiFieldAction::make('product', 'description'))
                             ->toolbarButtons([['bold', 'italic'], ['h3', 'bulletList', 'orderedList', 'blockquote'], ['undo', 'redo']])
                             ->helperText('Solo se publican párrafos, listas, negritas y subtítulos; el resto se limpia por seguridad.'),
                     ]),
@@ -229,10 +232,12 @@ class ProductResource extends Resource
 
                 Tab::make('SEO')->icon(Heroicon::OutlinedMagnifyingGlass)->columns(2)->schema([
                     TextInput::make('seo_title')->label('Metatítulo')->maxLength(70)->live(onBlur: true)
+                        ->hintAction(AiFieldAction::make('product', 'seo_title'))
                         ->helperText('Hasta 70 caracteres. Vacío = nombre del producto.'),
                     TextInput::make('canonical_url')->label('URL canónica')->url()->maxLength(255)
                         ->helperText('Solo si este producto duplica otra página. Normalmente vacío.'),
                     Textarea::make('seo_description')->label('Metadescripción')->maxLength(160)->rows(2)->live(onBlur: true)
+                        ->hintAction(AiFieldAction::make('product', 'seo_description'))
                         ->columnSpanFull()->helperText('Hasta 160 caracteres. Vacío = descripción corta.'),
                     View::make('filament.products.seo-preview')->columnSpanFull()
                         ->viewData(fn (Get $get) => [
