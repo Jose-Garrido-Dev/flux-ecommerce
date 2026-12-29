@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Customers\Pages;
 
 use App\Domain\Customers\Models\Customer;
 use App\Domain\System\Services\AuditLogger;
+use App\Filament\Concerns\HasHelpManual;
 use App\Filament\Resources\Customers\CustomerResource;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -12,6 +13,8 @@ use Filament\Support\Icons\Heroicon;
 
 class ViewCustomer extends ViewRecord
 {
+    use HasHelpManual;
+
     protected static string $resource = CustomerResource::class;
 
     public function getTitle(): string
@@ -22,6 +25,7 @@ class ViewCustomer extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            $this->helpManualAction(),
             Action::make('block')->label('Bloquear')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
                 ->visible(fn (Customer $record) => $record->status === 'active')
                 ->authorize(fn () => auth()->user()?->can('customers.update'))
@@ -49,5 +53,10 @@ class ViewCustomer extends ViewRecord
         }
         app(AuditLogger::class)->record('Customer.'.($status === 'blocked' ? 'blocked' : 'unblocked'), $customer, ['status' => $old], ['status' => $status]);
         Notification::make()->success()->title($status === 'blocked' ? 'Cliente bloqueado' : 'Cliente desbloqueado')->send();
+    }
+
+    protected function helpManual(): string
+    {
+        return 'clientes';
     }
 }

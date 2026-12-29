@@ -4,9 +4,9 @@ namespace App\Domain\Finance\Reports;
 
 use App\Domain\Finance\Support\Period;
 use App\Domain\System\Services\SettingsRepository;
+use App\Support\Security\SpreadsheetSafe;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\CSV\Options as CsvOptions;
@@ -60,7 +60,7 @@ class ReportWriter
         $count = 0;
         $totals = array_fill(0, count($types), 0);
         foreach ($this->catalog->rows($report, $period) as $row) {
-            $writer->addRow($this->row($row, $types, $format === 'xlsx' ? $money : null, $format === 'xlsx' ? $percent : null));
+            $writer->addRow($this->row($row, $types, $format === 'xlsx' ? $money : null, $format === 'xlsx' ? $percent : null, null, $format === 'csv'));
             foreach ($types as $i => $type) {
                 if (in_array($type, ['int', 'money'], true)) {
                     $totals[$i] += (int) ($row[$i] ?? 0);
@@ -74,7 +74,7 @@ class ReportWriter
             foreach ($types as $i => $type) {
                 $out[] = $i === 0 ? 'Total' : (in_array($type, ['int', 'money'], true) ? $totals[$i] : '');
             }
-            $writer->addRow($this->row($out, $types, $format === 'xlsx' ? $money : null, null, $bold));
+            $writer->addRow($this->row($out, $types, $format === 'xlsx' ? $money : null, null, $bold, $format === 'csv'));
         }
         $writer->close();
 
@@ -82,7 +82,7 @@ class ReportWriter
     }
 
     /** @param list<mixed> $values @param list<string> $types */
-    private function row(array $values, array $types, ?Style $money, ?Style $percent, ?Style $base = null): Row
+    private function row(array $values, array $types, ?Style $money, ?Style $percent, ?Style $base = null, bool $csv = false): Row
     {
         $cells = [];
         foreach ($values as $i => $value) {
@@ -91,7 +91,8 @@ class ReportWriter
                 $types[$i] === 'percent' && $percent && is_numeric($value) => $percent,
                 default => null,
             };
-            $cells[] = Cell::fromValue($value ?? '', $style);
+            // Nunca como fórmula: nombres de clientes o productos vienen de afuera (Fase 13)
+            $cells[] = SpreadsheetSafe::cell($value ?? '', $style, $csv);
         }
 
         return new Row($cells, $base);

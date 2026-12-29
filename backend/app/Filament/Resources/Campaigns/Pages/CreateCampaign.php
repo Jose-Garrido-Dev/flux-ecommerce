@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Campaigns\Pages;
 
+use App\Filament\Concerns\HasHelpManual;
 use App\Filament\Resources\Campaigns\CampaignResource;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateCampaign extends CreateRecord
 {
+    use HasHelpManual;
+
     protected static string $resource = CampaignResource::class;
 
     protected static bool $canCreateAnother = false;
@@ -24,5 +27,15 @@ class CreateCampaign extends CreateRecord
     protected function getCreatedNotificationTitle(): ?string
     {
         return 'Campaña guardada como borrador. Envía una prueba antes de programarla.';
+    }
+
+    protected function helpManual(): string
+    {
+        return 'campanas';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [$this->helpManualAction()];
     }
 }

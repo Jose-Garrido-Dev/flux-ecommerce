@@ -5,6 +5,8 @@ namespace App\Providers\Filament;
 use App\Domain\System\Services\SettingsRepository;
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Filament\Pages\Dashboard;
+use App\Http\Middleware\RequireAdminMfa;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,6 +31,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
+            // Verificación en dos pasos con app de autenticación (Google Authenticator, Microsoft Authenticator, 1Password...).
+            // Siempre se registra; RequireAdminMfa decide por usuario según sus permisos (FLUX_ADMIN_MFA).
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()->recoveryCodeCount(8)],
+                isRequired: true,
+            )
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireAdminMfa::class)
             ->brandName(fn () => app(SettingsRepository::class)
                 ->get('business', 'store_name', config('app.name')).' · Admin')
             ->colors([

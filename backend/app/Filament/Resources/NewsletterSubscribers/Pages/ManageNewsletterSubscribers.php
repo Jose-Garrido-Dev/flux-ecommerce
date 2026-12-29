@@ -6,6 +6,7 @@ use App\Domain\Marketing\Models\NewsletterSubscriber;
 use App\Domain\Marketing\Services\NewsletterService;
 use App\Filament\Concerns\HasHelpManual;
 use App\Filament\Resources\NewsletterSubscribers\NewsletterSubscriberResource;
+use App\Support\Security\SpreadsheetSafe;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -56,7 +57,7 @@ class ManageNewsletterSubscribers extends ManageRecords
             fputcsv($out, ['correo', 'nombre', 'origen', 'confirmado'], ';');
             NewsletterSubscriber::query()->subscribed()->orderBy('id')->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $s) {
-                    fputcsv($out, [$s->email, $s->name, NewsletterSubscriber::SOURCES[$s->source] ?? $s->source, $s->confirmed_at?->format('d-m-Y H:i')], ';');
+                    fputcsv($out, SpreadsheetSafe::csvRow([$s->email, $s->name, NewsletterSubscriber::SOURCES[$s->source] ?? $s->source, $s->confirmed_at?->format('d-m-Y H:i')]), ';');
                 }
             });
             fclose($out);

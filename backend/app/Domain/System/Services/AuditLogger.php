@@ -11,7 +11,7 @@ class AuditLogger
     /** Claves que nunca se guardan en auditoría (regla: no registrar secretos). */
     private const REDACTED = [
         'password', 'remember_token', 'api_key', 'secret', 'token', 'credentials',
-        'mfa_secret', 'two_factor_secret', 'two_factor_recovery_codes',
+        'mfa_secret', 'two_factor_secret', 'two_factor_recovery_codes', 'recovery_codes',
     ];
 
     public function record(

@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\BlogPosts\Pages;
 
+use App\Filament\Concerns\HasHelpManual;
 use App\Filament\Resources\BlogPosts\BlogPostResource;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateBlogPost extends CreateRecord
 {
+    use HasHelpManual;
+
     protected static string $resource = BlogPostResource::class;
 
     protected static bool $canCreateAnother = false;
@@ -19,5 +22,15 @@ class CreateBlogPost extends CreateRecord
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('edit', ['record' => $this->record]);
+    }
+
+    protected function helpManual(): string
+    {
+        return 'blog';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [$this->helpManualAction()];
     }
 }

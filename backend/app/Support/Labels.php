@@ -38,6 +38,7 @@ final class Labels
         'published' => 'publicación', 'unpublished' => 'despublicación', 'restored' => 'restauración', 'activated' => 'activación',
         'scheduled' => 'programación', 'deactivated' => 'desactivación', 'unsubscribed' => 'baja', 'test_sent' => 'envío de prueba',
         'exported' => 'exportación', 'downloaded' => 'descarga', 'accepted' => 'aplicada', 'discarded' => 'descartada', 'tested' => 'prueba de conexión', 'purged' => 'limpieza',
+        'login_failed' => 'ingreso fallido', 'mfa_reset' => 'verificación en dos pasos restablecida',
     ];
 
     public const ACTORS = ['user' => 'Usuario', 'system' => 'Sistema', 'provider' => 'Proveedor', 'customer' => 'Cliente'];

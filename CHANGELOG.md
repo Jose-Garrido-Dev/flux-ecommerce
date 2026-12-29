@@ -4,6 +4,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Seguridad (Fase 13)
+
+- **Corregido:** un *Administrador de tienda* podía darse a sí mismo o a otro el rol de Superadministrador, y cambiar la contraseña o el correo de un Superadministrador. Ahora solo un Superadministrador puede hacerlo, y nadie cambia sus propios roles ni su estado.
+- **Corregido:** un nombre de cliente o de producto que empezara con `=` se convertía en fórmula al abrir informes y exportaciones en Excel. Ahora se guarda siempre como texto.
+- **Verificación en dos pasos** con app de autenticación y 8 códigos de recuperación, obligatoria para roles con finanzas, pagos, configuración o usuarios (`FLUX_ADMIN_MFA`). Página *Mi perfil* para activarla, y **Restablecer dos pasos** en Usuarios.
+- Ingresos, salidas e intentos fallidos al panel en Auditoría; *Último ingreso* de los usuarios ahora se actualiza.
+- Contraseñas del panel de 12 caracteres con letras y números. Sesión cifrada, solo por HTTPS, y cookie del panel ya no compartida con la tienda.
+- Tienda: límite de 20 intentos de ingreso por hora por cuenta (además del de 5 por conexión), respuesta igual exista o no la cuenta, límite de 10 registros por hora por conexión y de 5 intentos al cambiar la contraseña.
+- Cabeceras de seguridad en el backend y la tienda (Content-Security-Policy, HSTS, Permissions-Policy, Cross-Origin-Opener-Policy). La dirección raíz del backend ya no muestra la página de Laravel.
+- Dependencias actualizadas: Laravel 13.49, Filament 5.12, Next.js 15.5.31. `composer audit` y `npm audit` sin avisos.
+- Manual de uso en todas las pantallas del panel, con una prueba que lo exige. Revisión OWASP en `docs/seguridad/revision-owasp.md`.
+
 ### Corregido
 
 - El avatar de los usuarios del panel se pedía a un servicio externo (ui-avatars.com), que recibía el nombre de cada usuario. Ahora se genera en el servidor con las iniciales.

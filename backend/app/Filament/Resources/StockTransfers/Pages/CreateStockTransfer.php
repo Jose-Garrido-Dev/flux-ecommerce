@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\StockTransfers\Pages;
 
 use App\Domain\Inventory\Services\InventoryService;
+use App\Filament\Concerns\HasHelpManual;
 use App\Filament\Resources\StockTransfers\StockTransferResource;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class CreateStockTransfer extends CreateRecord
 {
+    use HasHelpManual;
+
     protected static string $resource = StockTransferResource::class;
 
     protected static ?string $title = 'Nueva transferencia';
@@ -38,5 +41,15 @@ class CreateStockTransfer extends CreateRecord
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('view', ['record' => $this->record]);
+    }
+
+    protected function helpManual(): string
+    {
+        return 'transferencias';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [$this->helpManualAction()];
     }
 }
