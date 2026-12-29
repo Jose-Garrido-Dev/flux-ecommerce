@@ -15,6 +15,7 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Shipping\Mail\ShipmentMail;
 use App\Domain\Shipping\Models\Shipment;
+use App\Domain\System\Mail\SystemAlertMail;
 use App\Domain\System\Services\SettingsRepository;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -68,6 +69,8 @@ class SpanishOnlyEmailsTest extends TestCase
             new CustomerMail($customer, 'reset', 'https://tienda.test/cuenta/restablecer'),
             new NewsletterConfirmMail(NewsletterSubscriber::query()->create(['email' => 'luis@correo.cl', 'source' => 'footer']), 'https://tienda.test/newsletter/confirmar?token=a'),
             // Campañas y automatizaciones (con productos del carrito abandonado)
+            // Aviso del monitoreo del servidor (Fase 14)
+            new SystemAlertMail([['key' => 'backup_old', 'label' => 'Respaldo atrasado', 'detail' => 'El último respaldo exitoso es de ayer.', 'color' => 'danger']]),
             new MarketingMail('ana@correo.cl', 'Ofertas', 'Cyber', 'Hola **{nombre}**', 'Ver ofertas', 'https://tienda.test/catalogo', 'Solo hoy', ['nombre' => 'Ana'], [['name' => 'Taza', 'variant' => 'Negra', 'quantity' => 1]]),
         ];
         foreach ($mails as $mail) {

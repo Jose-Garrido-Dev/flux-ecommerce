@@ -564,6 +564,8 @@ Variables en `backend/.env` (todas opcionales): `FLUX_ALERT_EMAIL`, `FLUX_ALERT_
 
 La tienda se somete a una prueba de carga en cada cambio del código (GitHub Actions, job *Prueba de carga y escaneo OWASP ZAP*). Las metas, los resultados y cómo repetirla en tu servidor están en [docs/rendimiento/prueba-de-carga.md](rendimiento/prueba-de-carga.md).
 
+El backend atiende hasta 12 consultas a la vez (`PHP_FPM_MAX_CHILDREN` en el `.env` de la raíz). Si la VPS tiene poca memoria libre, bájalo a 8; si tiene memoria de sobra y mucho tráfico, puedes subirlo. El cambio se aplica con `./infra/scripts/deploy.sh`.
+
 ## 8. Servicios externos
 
 Ninguna integración se considera operativa hasta que se prueba con credenciales reales de prueba (sandbox). El panel mostrará cada una como **No verificada** hasta entonces.
