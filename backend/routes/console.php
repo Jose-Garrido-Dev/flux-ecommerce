@@ -20,6 +20,9 @@ Schedule::call(fn () => SystemHeartbeat::beat('scheduler'))
 // Latido del worker de colas: se encola y el worker lo procesa
 Schedule::job(new RecordWorkerHeartbeat)->everyMinute();
 
+// Monitoreo (Fase 14): procesos, respaldos, disco y colas; avisa por correo si algo falla
+Schedule::command('flux:monitorear')->everyFiveMinutes()->withoutOverlapping();
+
 // Limpieza de trabajos fallidos antiguos (colas en base de datos)
 Schedule::command('queue:prune-failed --hours=720')->daily();
 

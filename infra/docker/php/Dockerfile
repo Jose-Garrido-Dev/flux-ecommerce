@@ -25,4 +25,7 @@ COPY --chown=www-data:www-data backend/ /var/www/backend/
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
     && php artisan filament:assets \
     && chown -R www-data:www-data storage bootstrap/cache
+COPY --chmod=755 infra/docker/php/entrypoint.sh /usr/local/bin/flux-entrypoint
 USER www-data
+ENTRYPOINT ["flux-entrypoint"]
+CMD ["php-fpm"]

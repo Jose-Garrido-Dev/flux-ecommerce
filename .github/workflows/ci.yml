@@ -70,30 +70,15 @@ jobs:
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
 
   docker:
-    name: Docker (instalación de producción de punta a punta)
+    name: Docker (instalación, respaldo, despliegue sin cortes y restauración)
     runs-on: ubuntu-latest
-    # Sigue los pasos de docs/INSTALACION.md, sección 6, en una máquina limpia.
-    # Si este job pasa, la tienda se construye y arranca en cualquier equipo con Docker.
+    # Sigue docs/INSTALACION.md, secciones 6 y 7, en una máquina limpia.
+    # Si este job pasa, la tienda se construye y arranca en cualquier equipo con Docker,
+    # se actualiza sin cortar visitas y un respaldo se puede restaurar en un servidor nuevo.
     steps:
       - uses: actions/checkout@v4
-      - name: Configurar variables (sección 6.3)
-        run: |
-          cp .env.example .env
-          cp backend/.env.production.example backend/.env
-          PASS="$(openssl rand -hex 24)"
-          SECRET="$(openssl rand -hex 32)"
-          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$PASS|; s|^REVALIDATE_SECRET=.*|REVALIDATE_SECRET=$SECRET|; s|^NEXT_PUBLIC_SITE_URL=.*|NEXT_PUBLIC_SITE_URL=http://localhost:3000|" .env
-          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$PASS|; s|^FLUX_REVALIDATE_SECRET=.*|FLUX_REVALIDATE_SECRET=$SECRET|; s|^APP_URL=.*|APP_URL=http://localhost:8000|; s|^SESSION_DOMAIN=.*|SESSION_DOMAIN=null|" backend/.env
-      - name: Construir imágenes y generar APP_KEY
-        run: |
-          docker compose -f compose.prod.yml --env-file .env build
-          KEY="$(docker compose -f compose.prod.yml --env-file .env run --rm -T app php artisan key:generate --show | tr -d '\r')"
-          sed -i "s|^APP_KEY=.*|APP_KEY=$KEY|" backend/.env
-      - name: Primer despliegue (sección 6.4)
-        run: |
-          ./infra/scripts/deploy.sh
-          docker compose -f compose.prod.yml --env-file .env exec -T app php artisan db:seed --force
-          docker compose -f compose.prod.yml --env-file .env exec -T app php artisan flux:admin --name="Prueba CI" --email=ci@example.com --password="$(openssl rand -hex 16)"
+      - name: Instalar producción (sección 6)
+        run: ./infra/ci/instalar-produccion.sh
       - name: Verificar backend, panel y tienda
         run: |
           set -x
@@ -106,18 +91,108 @@ jobs:
           curl -fsS http://127.0.0.1:8000/admin/login | grep -o 'href="[^"]*\.css[^"]*"' | head -1
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000 -o page.html && break; sleep 2; done
           grep -q "<html" page.html
+          curl -fsS http://127.0.0.1:3000/api/salud | grep -q '"ok"'
+          # La imagen no lleva claves ni configuración local (.dockerignore)
+          ! docker run --rm --entrypoint sh flux-backend:latest -c 'test -e /var/www/backend/.env'
           # Worker y scheduler deben reportar latido: readiness pasa a "ok"
           for i in $(seq 1 45); do
             STATUS="$(curl -fsS http://127.0.0.1:8000/api/health/ready | grep -o '"status":"[a-z]*"' | head -1)"
             echo "$STATUS"; [ "$STATUS" = '"status":"ok"' ] && break; sleep 5
           done
           [ "$STATUS" = '"status":"ok"' ]
+      - name: Datos que deben sobrevivir a la restauración
+        run: ./infra/ci/datos-restauracion.sh crear
       - name: Respaldo (sección 7)
         run: |
+          set -x
           ./infra/scripts/backup.sh
-          ls -la backups/*/
-      - name: Segundo despliegue (actualización)
-        run: ./infra/scripts/deploy.sh
+          B="$(ls -1d backups/2*/ | sort | tail -1)"
+          ls -la "$B"
+          test -s "$B/db.dump" && test -s "$B/storage.tar.gz" && test -s "$B/configuracion.tar.gz"
+          tar -tzf "$B/configuracion.tar.gz" | grep -qx "backend/.env"
+          test "$(stat -c %a backups)" = 700
+          # El resultado queda registrado y el monitoreo no avisa de respaldos
+          docker compose -f compose.prod.yml --env-file .env exec -T app php artisan flux:monitorear --sin-correo | tee monitoreo.txt || true
+          ! grep -qi "respaldo" monitoreo.txt
+      - name: Actualización sin cortes (sección 7.4)
+        run: |
+          ./infra/ci/trafico.sh trafico.txt &
+          TRAFICO=$!
+          sleep 5
+          FLUX_SKIP_BACKUP=1 ./infra/scripts/deploy.sh
+          sleep 5
+          kill $TRAFICO; wait $TRAFICO || true
+          echo "Solicitudes durante el despliegue: $(wc -l < trafico.txt)"
+          awk '{print $2}' trafico.txt | sort | uniq -c
+          if grep -v " 200 " trafico.txt; then echo "Hubo respuestas con error durante el despliegue"; exit 1; fi
+          # Sigue habiendo un solo contenedor de app y de tienda
+          test "$(docker compose -f compose.prod.yml --env-file .env ps -q app | wc -l)" = 1
+          test "$(docker compose -f compose.prod.yml --env-file .env ps -q storefront | wc -l)" = 1
+      - name: Restauración en un servidor limpio (sección 7.3)
+        run: |
+          set -x
+          B="$(ls -1d backups/2*/ | sort | tail -1)"
+          cp -a "$B" /tmp/respaldo
+          # Se borra todo: contenedores, base de datos, archivos subidos y configuración
+          docker compose -f compose.prod.yml --env-file .env down -v
+          # Copia limpia del código (como un git clone nuevo): sin .env, sin respaldos
+          mkdir /tmp/servidor-nuevo && git archive HEAD | tar -x -C /tmp/servidor-nuevo
+          cd /tmp/servidor-nuevo
+          mkdir -p backups && cp -a /tmp/respaldo "backups/$(basename "$B")"
+          # 1) configuración del respaldo, 2) instalación, 3) restauración
+          tar -xzf "backups/$(basename "$B")/configuracion.tar.gz"
+          ./infra/scripts/deploy.sh
+          ./infra/scripts/restore.sh --si "backups/$(basename "$B")"
+          ./infra/ci/datos-restauracion.sh verificar
+          curl -fsS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/admin/login | grep -q 200
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000 -o /dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:3000 -o /dev/null
+      - name: Registros si algo falló
+        if: failure()
+        run: |
+          docker compose -f compose.prod.yml --env-file .env logs --tail=200 || true
+          (cd /tmp/servidor-nuevo 2>/dev/null && docker compose -f compose.prod.yml --env-file .env logs --tail=200) || true
+          tail -50 trafico.txt 2>/dev/null || true
+
+  rendimiento:
+    name: Prueba de carga y escaneo OWASP ZAP
+    runs-on: ubuntu-latest
+    # Instalación de producción con el catálogo de demostración (solo en CI), luego k6 y ZAP.
+    # Resultados en docs/rendimiento/prueba-de-carga.md y docs/seguridad/revision-owasp.md.
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar producción (sección 6)
+        run: ./infra/ci/instalar-produccion.sh
+      - name: Catálogo de demostración (solo para la prueba)
+        run: |
+          # flux:demo se niega en producción; en CI se fuerza el ambiente local solo para este comando
+          docker compose -f compose.prod.yml --env-file .env run --rm -T -e APP_ENV=local app php artisan flux:demo
+          curl -fsS http://127.0.0.1:8000/api/storefront/v1/catalog/products | grep -o '"total":[0-9]*'
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/catalogo -o /dev/null && break; sleep 2; done
+      - name: Prueba de carga (k6)
+        run: |
+          set -a; . ./.env; set +a
+          mkdir -p resultados
+          docker run --rm --network host -u "$(id -u)" -v "$PWD/infra/carga:/carga:ro" -v "$PWD/resultados:/resultados" \
+            -e TIENDA=http://127.0.0.1:3000 -e API=http://127.0.0.1:8000 -e CLAVE_TIENDA="$REVALIDATE_SECRET" \
+            grafana/k6:0.57.0 run --summary-export /resultados/k6-resumen.json /carga/tienda.js | tee resultados/k6.txt
+      - name: Escaneo OWASP ZAP (pasivo)
+        if: always()
+        run: |
+          mkdir -p resultados && chmod 777 resultados
+          for objetivo in "tienda http://127.0.0.1:3000" "panel http://127.0.0.1:8000/admin/login" "api http://127.0.0.1:8000/api/storefront/v1/store"; do
+            set -- $objetivo
+            docker run --rm --network host -v "$PWD/resultados:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
+              zap-baseline.py -t "$2" -I -m 2 -r "zap-$1.html" -J "zap-$1.json" -w "zap-$1.md" || true
+          done
+          ls resultados
+          cat resultados/zap-*.md | grep -E "^(#|\|)" | head -150 || true
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendimiento-y-seguridad
+          path: resultados/
       - name: Registros si algo falló
         if: failure()
         run: docker compose -f compose.prod.yml --env-file .env logs --tail=200

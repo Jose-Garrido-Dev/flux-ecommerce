@@ -21,9 +21,21 @@ services:
       context: .
       dockerfile: infra/docker/php/Dockerfile
       target: production
+    # Despliegue sin cortes (docs/INSTALACION.md, 7.4): el contenedor nuevo recibe tráfico
+    # solo cuando php-fpm responde, y el antiguo termina las peticiones en curso antes de apagarse.
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    stop_signal: SIGQUIT
+    stop_grace_period: 70s
   worker:
     <<: *php
     command: php artisan queue:work --tries=3 --backoff=10 --max-time=3600
+    # Al detenerse, termina la tarea en curso antes de salir
+    stop_grace_period: 2m
   scheduler:
     <<: *php
     command: php artisan schedule:work
@@ -38,10 +50,14 @@ services:
 
   web:
     image: nginx:1.27-alpine
+    # Nginx atiende el backend (puerto 8000) y también la tienda (puerto 3000), para poder
+    # cambiar los contenedores de app y storefront sin cortar las visitas.
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:80"
+      - "127.0.0.1:${STOREFRONT_PORT:-3000}:3000"
     volumes:
       - ./infra/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/docker/nginx/storefront.conf:/etc/nginx/conf.d/storefront.conf:ro
       - backend_public:/var/www/backend/public:ro
       - storage:/var/www/backend/storage:ro
     depends_on:
@@ -60,8 +76,15 @@ services:
       FLUX_API_INTERNAL_URL: http://web
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
-    ports:
-      - "127.0.0.1:${STOREFRONT_PORT:-3000}:3000"
+    # Sin puerto propio: se publica a través de "web" (ver arriba)
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
   postgres:
