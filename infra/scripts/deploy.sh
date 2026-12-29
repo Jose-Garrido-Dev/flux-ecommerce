@@ -83,7 +83,8 @@ cambiar_sin_cortes storefront
 
 echo "==> Nginx, worker y scheduler"
 $COMPOSE up -d --no-deps web
-$COMPOSE exec -T web nginx -s reload
+# Recarga la configuración de Nginx sin cortar conexiones (si el contenedor recién arrancó, espera a que esté listo)
+$COMPOSE exec -T web sh -c 'for i in $(seq 1 30); do [ -s /run/nginx.pid ] && exec nginx -s reload; sleep 0.5; done; echo "Nginx no arrancó"; exit 1'
 # El worker termina la tarea en curso antes de reiniciarse; las tareas esperan en la cola
 $COMPOSE up -d --no-deps worker scheduler
 $COMPOSE up -d --remove-orphans

@@ -12,7 +12,7 @@ Cada punto indica qué se revisó, cómo está resuelto y con qué prueba autom�
 | A02 | Fallas criptográficas | Resuelto |
 | A03 | Inyección | Resuelto. **1 falla corregida** (inyección de fórmulas en Excel y CSV) |
 | A04 | Diseño inseguro | Resuelto, con riesgos aceptados documentados |
-| A05 | Configuración insegura | Resuelto. **Cabeceras de seguridad agregadas**; portada de Laravel retirada |
+| A05 | Configuración insegura | Resuelto. **Cabeceras de seguridad agregadas**; portada de Laravel retirada. Fase 14: CORS limitado a la tienda y versión de Nginx oculta (escaneo ZAP) |
 | A06 | Componentes vulnerables | Resuelto: 101 avisos en dependencias PHP y 2 en la tienda, hoy 0 |
 | A07 | Fallas de identificación y autenticación | Resuelto. **Verificación en dos pasos** y límites de intentos por cuenta agregados |
 | A08 | Fallas de integridad de software y datos | Resuelto |
@@ -93,14 +93,33 @@ Pruebas: `tests/Feature/Security/*` (5 archivos, 31 pruebas), `ManualsCoverageTe
 - Auditoría de cada cambio en el panel (antes/después, usuario, IP y navegador), cambios de estado de pedidos, pagos y reembolsos, y bitácora de llamadas a pasarelas sin datos de tarjeta.
 - **Fase 13:** ingresos, salidas e intentos fallidos al panel (con el correo intentado, nunca la contraseña), y restablecimientos de la verificación en dos pasos. Prueba: `AdminMfaTest::test_failed_logins_are_audited`.
 - El tablero avisa si el worker o el scheduler dejan de reportar actividad (`/api/health/ready`).
+- **Fase 14:** monitoreo cada 5 minutos (`flux:monitorear`) de procesos, respaldos, disco, cola y tareas fallidas, con aviso por correo a los usuarios con permiso de sistema. Pruebas: `tests/Feature/System/MonitorTest.php`.
 
 ## A10 — SSRF
 
 - El servidor solo llama a direcciones fijas (Transbank) o configuradas por un usuario con permiso de configuración y verificación en dos pasos: la dirección del proveedor de IA compatible con OpenAI y la URL interna de la tienda (`.env`). **Riesgo aceptado:** un administrador podría apuntar la IA a un servicio interno; es una acción de alguien que ya controla el servidor y queda en Auditoría.
 - Las imágenes del catálogo se suben, no se descargan desde URLs. La generación de PDF tiene desactivada la descarga de recursos remotos.
 
-## Pendiente para la Fase 14
+## Escaneo dinámico con OWASP ZAP (Fase 14)
 
-- Prueba de carga y revisión de límites con tráfico real.
-- Escaneo dinámico (OWASP ZAP) contra la instalación de producción con su dominio y certificado.
-- Restauración de respaldo probada en un servidor limpio.
+En cada cambio del código, GitHub Actions instala la tienda de producción (Docker, igual que en la sección 6 de la guía), carga el catálogo de demostración y ejecuta el **escaneo pasivo de OWASP ZAP** (`zap-baseline.py`, imagen `ghcr.io/zaproxy/zaproxy:stable`) contra tres objetivos: la tienda (puerto 3000, unas 3.000 direcciones recorridas), el ingreso al panel y la API. Los informes completos (HTML, JSON y Markdown) quedan como artefacto del job *Prueba de carga y escaneo OWASP ZAP*.
+
+**Resultado: 0 fallas.** El primer escaneo (29-12-2026) encontró estos puntos, corregidos en la misma fase:
+
+| Hallazgo | Corrección | Prueba |
+| --- | --- | --- |
+| La API respondía `Access-Control-Allow-Origin: *` (cualquier sitio podía leerla desde el navegador) | CORS solo para el origen de la tienda (`config/cors.php`); el navegador nunca llama a la API directamente | `SecurityHeadersTest::test_api_only_allows_cross_origin_requests_from_the_store` |
+| Nginx mostraba su versión, con vulnerabilidades conocidas | `server_tokens off` y Nginx 1.30 | Escaneo ZAP |
+| La raíz del backend devolvía la página 403 de Nginx | Todo lo que no es un archivo lo atiende Laravel, que redirige a la tienda | Escaneo ZAP |
+
+**Avisos que quedan, revisados y aceptados:**
+
+| Aviso de ZAP | Por qué se acepta |
+| --- | --- |
+| CSP sin `default-src` ni `script-src` (10055) | Next.js y Filament usan scripts en línea; una CSP estricta exige nonces en cada página. La CSP actual bloquea lo más importante: incrustar la tienda o el panel en otro sitio (`frame-ancestors`), `object-src` y `base-uri`. Se revisará en una versión futura. |
+| Falta `Cross-Origin-Embedder-Policy` (90004) | Activarla bloquearía los videos de YouTube y Vimeo de las páginas. `Cross-Origin-Opener-Policy` sí está. |
+| Cookie sin `HttpOnly` en el panel (10010) | Es la cookie `XSRF-TOKEN`, que el panel debe leer desde JavaScript para protegerse de CSRF. La cookie de sesión sí es `HttpOnly`. |
+| Atributo HTML controlado por el usuario (10031) | El orden (`?sort=newest`) se muestra en el selector; React escapa el valor y solo se aceptan los órdenes conocidos. |
+| Redirección 308 sin `Content-Type` (10019), contenido no almacenable (10049), "redirección grande" (10044), aplicación moderna (10109), respuesta de sesión (10112) | Informativos: no son fallas. |
+
+**Pendiente (requiere el servidor real):** repetir el escaneo contra el dominio con HTTPS cuando la tienda esté instalada en la VPS, para revisar el certificado y HSTS en vivo. El comando está en la guía de rendimiento.

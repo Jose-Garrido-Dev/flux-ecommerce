@@ -4,6 +4,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Despliegue, respaldos y monitoreo (Fase 14)
+
+- **Respaldo completo:** `backup.sh` ahora incluye `.env` y `backend/.env` (con la `APP_KEY`, sin la cual las claves de pasarelas, couriers, IA y la verificación en dos pasos no se pueden leer), comprueba que la base se pueda leer y deja la carpeta `backups/` solo para el dueño.
+- **Restauración probada en un servidor limpio** en cada cambio del código (GitHub Actions): instala, respalda, borra todo, restaura en una copia nueva y comprueba cuentas, claves cifradas, catálogo e imágenes. `restore.sh` agrega `--si` y `--con-configuracion` y avisa si la `APP_KEY` no coincide.
+- **Actualizaciones sin cortes:** `deploy.sh` levanta el backend y la tienda nuevos junto a los antiguos y apaga los antiguos cuando los nuevos están sanos. Nginx ahora atiende también la tienda (puerto 3000) y reintenta en el otro contenedor. Probado con tráfico continuo durante la actualización.
+- **Monitoreo sin servicios externos:** `flux:monitorear` (cada 5 minutos) revisa worker, scheduler, respaldos, disco, cola y tareas fallidas; avisa en el escritorio y por correo a los usuarios con permiso de sistema y a `FLUX_ALERT_EMAIL`, sin repetir el aviso más de una vez cada 6 horas.
+- **Prueba de carga** con k6 y **escaneo OWASP ZAP** en cada cambio del código. Resultados en `docs/rendimiento/prueba-de-carga.md` y `docs/seguridad/revision-owasp.md`.
+- **Más rápido bajo carga:** PHP-FPM atiende 12 consultas a la vez (la imagen traía 5; ajustable con `PHP_FPM_MAX_CHILDREN`), caché de rutas de PHP más grande y las cachés de Laravel se generan al arrancar cada contenedor.
+- **Corregido:** la tienda no podía guardar en disco las páginas regeneradas ni las imágenes optimizadas (`.next/cache` sin permiso de escritura), así que las volvía a generar en cada visita.
+- **Corregido (OWASP ZAP):** la API aceptaba consultas desde cualquier sitio (CORS `*`); ahora solo desde la tienda. Nginx ya no muestra su versión y se actualizó a 1.30. La raíz del backend devolvía 403 de Nginx en vez de redirigir a la tienda.
+- **Corregido:** las imágenes de Docker copiaban los `.env` locales y las dependencias del equipo donde se construían. Nuevo `.dockerignore`.
+
 ### Seguridad (Fase 13)
 
 - **Corregido:** un *Administrador de tienda* podía darse a sí mismo o a otro el rol de Superadministrador, y cambiar la contraseña o el correo de un Superadministrador. Ahora solo un Superadministrador puede hacerlo, y nadie cambia sus propios roles ni su estado.
