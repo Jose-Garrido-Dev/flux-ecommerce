@@ -49,7 +49,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: nginx:1.27-alpine
+    image: nginx:1.30-alpine
     # Nginx atiende el backend (puerto 8000) y también la tienda (puerto 3000), para poder
     # cambiar los contenedores de app y storefront sin cortar las visitas.
     ports:

@@ -35,7 +35,7 @@ services:
     restart: unless-stopped
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.30-alpine
     ports:
       - "${BACKEND_PORT:-8000}:80"
     volumes:

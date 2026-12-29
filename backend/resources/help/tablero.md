@@ -21,6 +21,7 @@
 
 ## Secciones
 - **Alertas:** solo aparecen si hay algo que atender (pedidos pagados hace más de 24 horas sin preparar, transferencias por conciliar, devoluciones por reembolsar, reembolsos fallidos, productos sin stock, correos fallidos, incidencias y errores de courier, problemas de pasarelas, integraciones desactivadas, tareas programadas detenidas). Cada una tiene **Revisar**, que abre el módulo.
+- **Alertas del servidor** (solo para usuarios con permiso de sistema): respaldo fallido, atrasado (más de 26 horas) o nunca hecho, poco espacio en disco, cola de tareas atrasada y tareas fallidas. Las mismas llegan por correo; se explican en la guía de instalación, sección 7.5.
 - **Ingresos confirmados:** hoy, ayer, esta semana, este mes y este año, cada uno contra el mismo tramo anterior. No depende del período elegido.
 - **Indicadores del período:** los indicadores favoritos, comparados con el período anterior de igual duración.
 - **Operación:** pedidos creados, pendientes de pago, en preparación, enviados, entregados y cancelados; productos agotados y bajo stock mínimo; carritos abandonados identificables (con correo o cuenta, sin actividad hace más de 1 hora).
@@ -48,7 +49,7 @@ Un pedido de $23.800 pagado el 10 de diciembre con un reembolso parcial de $5.95
 ## Advertencias
 - Cada sección solo se muestra a quien tiene permiso sobre ese módulo (por ejemplo, el inventario a quien ve Inventario).
 - Las cifras son de gestión. No reemplazan la contabilidad ni las declaraciones al SII.
-- Los respaldos todavía no tienen alerta: se agregan con el módulo de respaldos (fase 14).
+- Los avisos por correo del servidor los envía el programador de tareas. Para que salgan aunque este se detenga, la guía de instalación (sección 7.5) indica una segunda revisión desde el cron del servidor.
 
 ## Relación con otros módulos
 Pedidos, Pagos y reembolsos, Inventario, Envíos, Correos, Clientes, Panel financiero e Informes.

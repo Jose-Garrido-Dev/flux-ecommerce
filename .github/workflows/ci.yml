@@ -101,7 +101,12 @@ jobs:
           done
           [ "$STATUS" = '"status":"ok"' ]
       - name: Datos que deben sobrevivir a la restauración
-        run: ./infra/ci/datos-restauracion.sh crear
+        run: |
+          ./infra/ci/datos-restauracion.sh crear
+          # Catálogo con imágenes (solo en CI: flux:demo se niega en producción, se fuerza el ambiente local)
+          docker compose -f compose.prod.yml --env-file .env run --rm -T -e APP_ENV=local app php artisan flux:demo
+          N="$(curl -fsS 'http://127.0.0.1:8000/api/storefront/v1/catalog/products?per_page=1' | grep -o '"total":[0-9]*' | cut -d: -f2)"
+          echo "Productos activos: $N"; test "$N" -gt 0
       - name: Respaldo (sección 7)
         run: |
           set -x
@@ -133,6 +138,9 @@ jobs:
           set -x
           B="$(ls -1d backups/2*/ | sort | tail -1)"
           cp -a "$B" /tmp/respaldo
+          # Estado antes de borrar todo (se compara después de restaurar)
+          ./infra/ci/datos-restauracion.sh verificar | head -1 | grep -o '"productos":[0-9]*' | cut -d: -f2 > /tmp/productos.txt
+          echo "Productos antes de borrar: $(cat /tmp/productos.txt)"; test -s /tmp/productos.txt
           # Se borra todo: contenedores, base de datos, archivos subidos y configuración
           docker compose -f compose.prod.yml --env-file .env down -v
           # Copia limpia del código (como un git clone nuevo): sin .env, sin respaldos
@@ -143,7 +151,10 @@ jobs:
           tar -xzf "backups/$(basename "$B")/configuracion.tar.gz"
           ./infra/scripts/deploy.sh
           ./infra/scripts/restore.sh --si "backups/$(basename "$B")"
-          ./infra/ci/datos-restauracion.sh verificar
+          PRODUCTOS_ESPERADOS="$(cat /tmp/productos.txt)" ./infra/ci/datos-restauracion.sh verificar
+          # Catálogo e imágenes de vuelta
+          curl -fsS 'http://127.0.0.1:8000/api/storefront/v1/catalog/products?per_page=1' | grep -q '"total":[1-9]'
+          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8000/storage/demo/demo-polera-esencial-negro-a.jpg | grep -q "200 image/jpeg"
           curl -fsS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/admin/login | grep -q 200
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000 -o /dev/null && break; sleep 2; done
           curl -fsS http://127.0.0.1:3000 -o /dev/null
@@ -175,7 +186,15 @@ jobs:
           mkdir -p resultados
           docker run --rm --network host -u "$(id -u)" -v "$PWD/infra/carga:/carga:ro" -v "$PWD/resultados:/resultados" \
             -e TIENDA=http://127.0.0.1:3000 -e API=http://127.0.0.1:8000 -e CLAVE_TIENDA="$REVALIDATE_SECRET" \
-            grafana/k6:0.57.0 run --summary-export /resultados/k6-resumen.json /carga/tienda.js | tee resultados/k6.txt
+            grafana/k6:0.57.0 run -q --summary-export /resultados/k6-resumen.json /carga/tienda.js | tee resultados/k6.txt
+      - name: Prueba de estrés (k6, informativa)
+        run: |
+          # Busca el límite con 120 visitantes simultáneos. No falla el job: sirve para documentar el margen.
+          set -a; . ./.env; set +a
+          docker run --rm --network host -u "$(id -u)" -v "$PWD/infra/carga:/carga:ro" -v "$PWD/resultados:/resultados" \
+            -e TIENDA=http://127.0.0.1:3000 -e API=http://127.0.0.1:8000 -e CLAVE_TIENDA="$REVALIDATE_SECRET" -e MAX_VU=120 \
+            grafana/k6:0.57.0 run -q --no-thresholds --summary-export /resultados/k6-estres-resumen.json /carga/tienda.js | tee resultados/k6-estres.txt
+          nproc; free -m
       - name: Escaneo OWASP ZAP (pasivo)
         if: always()
         run: |
