@@ -26,6 +26,8 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progre
     && php artisan filament:assets \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --chmod=755 infra/docker/php/entrypoint.sh /usr/local/bin/flux-entrypoint
+COPY infra/docker/php/fpm-pool.conf /usr/local/etc/php-fpm.d/zz-flux.conf
+ENV PHP_FPM_MAX_CHILDREN=12
 USER www-data
 ENTRYPOINT ["flux-entrypoint"]
 CMD ["php-fpm"]

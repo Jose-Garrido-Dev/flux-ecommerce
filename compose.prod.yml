@@ -7,6 +7,8 @@ x-php: &php
   env_file: backend/.env
   environment:
     PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"
+    # Procesos PHP simultáneos del backend (docs/rendimiento/prueba-de-carga.md)
+    PHP_FPM_MAX_CHILDREN: ${PHP_FPM_MAX_CHILDREN:-12}
   volumes:
     - storage:/var/www/backend/storage
   depends_on:
