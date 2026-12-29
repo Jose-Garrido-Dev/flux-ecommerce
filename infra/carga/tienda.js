@@ -40,6 +40,12 @@ export const options = {
     "http_req_duration{tipo:api}": ["p(95)<800"],
     "http_req_duration{tipo:pagina}": ["p(95)<1500"],
     checks: ["rate>0.99"],
+    // Una línea por pantalla y consulta, para ver en el resumen cuál es la más lenta
+    ...Object.fromEntries(
+      ["portada", "catálogo", "producto", "api portada", "api listado", "api listado por categoría",
+        "api producto", "api agregar al carrito", "api ver carrito"]
+        .map((n) => [`http_req_duration{name:${n}}`, [n.startsWith("api") ? "p(95)<800" : "p(95)<1500"]]),
+    ),
   },
   summaryTrendStats: ["avg", "med", "p(90)", "p(95)", "p(99)", "max"],
 };
