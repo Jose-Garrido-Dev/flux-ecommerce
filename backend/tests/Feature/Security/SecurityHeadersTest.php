@@ -42,6 +42,17 @@ class SecurityHeadersTest extends TestCase
         $this->get('/admin/login')->assertHeader('X-Frame-Options', 'SAMEORIGIN');
     }
 
+    public function test_api_only_allows_cross_origin_requests_from_the_store(): void
+    {
+        // Hallazgo del escaneo OWASP ZAP (Fase 14): antes respondía Access-Control-Allow-Origin: *
+        $store = rtrim((string) config('cors.allowed_origins')[0], '/');
+        // Con un solo origen permitido se responde siempre ese origen: el navegador bloquea a los demás
+        $foreign = $this->getJson('/api/storefront/v1/store', ['Origin' => 'https://sitio-ajeno.example'])->assertOk();
+        $this->assertNotContains($foreign->headers->get('Access-Control-Allow-Origin'), ['*', 'https://sitio-ajeno.example']);
+        $this->getJson('/api/storefront/v1/store', ['Origin' => $store])
+            ->assertHeader('Access-Control-Allow-Origin', $store);
+    }
+
     public function test_hsts_is_sent_over_https(): void
     {
         $this->get('https://localhost/api/health')

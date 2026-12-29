@@ -16,7 +16,7 @@ use App\Domain\Shipping\Models\Courier;
 use App\Domain\Shipping\Models\Shipment;
 use App\Domain\Shipping\Models\ShippingIncident;
 use App\Domain\System\Models\AuditLog;
-use App\Domain\System\Models\SystemHeartbeat;
+use App\Domain\System\Services\SystemMonitor;
 use App\Filament\Pages\PaymentSettingsPage;
 use App\Filament\Resources\AuditLogs\AuditLogResource;
 use App\Filament\Resources\Couriers\CourierResource;
@@ -95,14 +95,11 @@ class DashboardFeed
                 'Integraciones desactivadas', 'Tienen credenciales guardadas pero están apagadas.', 'gray', PaymentSettingsPage::getUrl());
         }
         if ($user->can('system.view')) {
-            $stale = collect(['scheduler' => 'programador de tareas', 'worker' => 'procesador de colas'])
-                ->filter(function ($label, $name) {
-                    $seen = SystemHeartbeat::query()->where('name', $name)->value('last_seen_at');
-
-                    return ! $seen || now()->diffInMinutes($seen, true) > 3;
-                });
-            $add(true, $stale->count(), 'Tareas programadas detenidas',
-                'Sin señal de: '.$stale->implode(', ').'. Correos, reservas y despachos dependen de ellos.', 'danger', null);
+            foreach (app(SystemMonitor::class)->problems() as $problem) {
+                if ($problem['key'] !== 'failed_jobs') {
+                    $add(true, 1, $problem['label'], $problem['detail'], $problem['color'], null);
+                }
+            }
             if (Schema::hasTable('failed_jobs')) {
                 $add(true, DB::table('failed_jobs')->where('failed_at', '>=', now()->subDays(7))->count(),
                     'Tareas en segundo plano fallidas', 'En los últimos 7 días. Revisa el registro del servidor.', 'danger', null);

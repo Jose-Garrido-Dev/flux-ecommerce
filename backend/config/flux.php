@@ -26,4 +26,20 @@ return [
 
     // Cabecera Strict-Transport-Security (HSTS) cuando la petición llega por HTTPS
     'hsts' => (bool) env('FLUX_HSTS', true),
+
+    // Monitoreo (Fase 14): horas máximas sin respaldo exitoso antes de avisar
+    'backup_max_hours' => (int) env('FLUX_BACKUP_MAX_HOURS', 26),
+
+    // Espacio libre mínimo en disco antes de avisar: porcentaje y gigabytes (avisa si se cumple cualquiera)
+    'disk_min_free_percent' => (int) env('FLUX_DISK_MIN_FREE_PERCENT', 10),
+    'disk_min_free_gb' => (float) env('FLUX_DISK_MIN_FREE_GB', 2),
+
+    // Minutos que una tarea puede esperar en la cola antes de considerarla atrasada
+    'queue_max_wait_minutes' => (int) env('FLUX_QUEUE_MAX_WAIT_MINUTES', 10),
+
+    // Correo adicional para los avisos del sistema (además de los usuarios con permiso de sistema)
+    'alert_email' => env('FLUX_ALERT_EMAIL'),
+
+    // Horas entre avisos por correo del mismo problema mientras siga sin resolverse
+    'alert_repeat_hours' => (int) env('FLUX_ALERT_REPEAT_HOURS', 6),
 ];

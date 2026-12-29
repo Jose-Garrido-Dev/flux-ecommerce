@@ -12,7 +12,7 @@ Esta guía explica qué hay que instalar, qué hay que configurar y cómo dejar 
 4. [Instalación de desarrollo sin Docker](#4-instalación-de-desarrollo-sin-docker)
 5. [Variables de entorno explicadas](#5-variables-de-entorno-explicadas)
 6. [Instalación en producción](#6-instalación-en-producción)
-7. [Operación diaria: colas, tareas programadas, respaldos y actualizaciones](#7-operación-diaria)
+7. [Operación diaria: colas, respaldos, restauración, actualizaciones sin cortes y monitoreo](#7-operación-diaria)
 8. [Servicios externos: qué contratar y dónde configurarlo](#8-servicios-externos)
 9. [Primer ingreso al panel y configuración inicial de la tienda](#9-primer-ingreso-al-panel)
 10. [Pruebas y calidad](#10-pruebas-y-calidad)
@@ -410,7 +410,7 @@ Después reinicia el servidor web desde el panel de Webuzo. En Apache, el módul
 
 **Paso 7: verificar.** Las mismas comprobaciones de la sección 6.6.
 
-**Paso 8: respaldos.** Los respaldos de Webuzo cubren tus otros sitios, pero **no** la base PostgreSQL de Flux, que vive en Docker. Programa `infra/scripts/backup.sh` con cron (sección 7.2).
+**Paso 8: respaldos.** Los respaldos de Webuzo cubren tus otros sitios, pero **no** la base PostgreSQL de Flux, que vive en Docker. Programa `infra/scripts/backup.sh` con cron (sección 7.2) y copia los respaldos fuera de la VPS.
 
 ## 7. Operación diaria
 
@@ -423,7 +423,7 @@ docker compose -f compose.prod.yml --env-file .env ps
 docker compose -f compose.prod.yml --env-file .env logs -f worker scheduler
 ```
 
-El panel mostrará una alerta si el scheduler deja de reportar actividad.
+El panel muestra una alerta y llega un correo si el worker o el scheduler dejan de reportar actividad (sección 7.5).
 
 **Reservas de stock.** El scheduler ejecuta cada minuto `inventory:expire-reservations`, que libera las reservas de carritos y pagos que vencieron. Si el scheduler no corre, ese stock queda apartado y no se puede vender: la tarjeta *Reservas vencidas sin liberar* del panel lo avisa. En desarrollo sin Docker, ábrelo en otra terminal con `php artisan schedule:work`, o libera a mano con `php artisan inventory:expire-reservations`.
 
@@ -449,13 +449,58 @@ Programa un respaldo diario a las 03:00 con `crontab -e` (usuario `flux`):
 0 3 * * * cd /home/flux/tienda && ./infra/scripts/backup.sh >> backups/backup.log 2>&1
 ```
 
-El script guarda base de datos y archivos en `backups/AAAAMMDD-HHMMSS/`, verifica que no estén vacíos y conserva los últimos 14. **Copia los respaldos fuera del servidor** (por ejemplo con `rclone` a un bucket) y prueba una restauración al menos una vez al mes:
+Cada respaldo queda en `backups/AAAAMMDD-HHMMSS/` con:
+
+| Archivo | Contenido |
+|---|---|
+| `db.dump` | Base de datos completa (PostgreSQL). |
+| `storage.tar.gz` | Archivos subidos: imágenes, informes exportados, importaciones. |
+| `configuracion.tar.gz` | `.env` y `backend/.env`, incluida la `APP_KEY`. |
+| `SHA256SUMS` | Sumas para comprobar que nada se dañó al copiarlo. |
+
+El script comprueba que la base se pueda leer, conserva los últimos 14 (cámbialo con `FLUX_BACKUP_KEEP=30`) y registra el resultado en la tienda.
+
+**Por qué se respalda la configuración.** Las claves de las pasarelas de pago, de los couriers, de la IA y la verificación en dos pasos del panel se guardan cifradas con la `APP_KEY`. Un respaldo de la base sin esa clave no sirve: esos datos no se pueden leer. Por eso el respaldo la incluye.
+
+> **Cuida la carpeta `backups/`: contiene las claves de la tienda.** El script la deja con permisos solo para el dueño (`700`). Cuando la copies fuera del servidor, guárdala en un lugar privado (tu computador, un disco externo u otro servidor tuyo), nunca en una carpeta compartida o pública.
+
+**Copia fuera del servidor.** Un respaldo que solo vive en el mismo servidor se pierde junto con él. Sin contratar servicios externos, bájalo a tu computador o a otro servidor tuyo, por ejemplo cada mañana:
+
+```bash
+# desde tu computador (o desde otro servidor)
+rsync -a --delete flux@IP-DEL-SERVIDOR:/home/flux/tienda/backups/ ~/respaldos-tienda/
+```
+
+**Avisos.** Si un respaldo falla, o pasan más de 26 horas sin uno exitoso (`FLUX_BACKUP_MAX_HOURS`), el escritorio del panel muestra la alerta y llega un correo a los usuarios con permiso de sistema (sección 7.5).
+
+### 7.3 Restaurar un respaldo
+
+**En el mismo servidor** (por ejemplo, después de un error que borró datos):
 
 ```bash
 ./infra/scripts/restore.sh backups/20261119-030000
 ```
 
-### 7.3 Actualizar a una nueva versión
+Pide escribir `RESTAURAR`, detiene la tienda, reemplaza la base y los archivos subidos, aplica migraciones pendientes y vuelve a levantar todo. Si la `APP_KEY` del servidor no es la del respaldo, avisa antes de seguir.
+
+**En un servidor nuevo** (el servidor anterior se perdió o cambias de proveedor). Este procedimiento se prueba automáticamente en cada cambio del código (GitHub Actions, job *Docker*): instala, respalda, borra todo y restaura en una copia limpia, y comprueba que las cuentas, las claves cifradas y los archivos vuelvan intactos.
+
+1. Prepara el servidor y descarga el código (secciones 6.2 y 6.3, **sin** crear los `.env`).
+2. Copia la carpeta del respaldo a `backups/` dentro del proyecto.
+3. Recupera la configuración del respaldo (trae la `APP_KEY` correcta):
+   ```bash
+   tar -xzf backups/20261119-030000/configuracion.tar.gz && chmod 600 .env backend/.env
+   ```
+   Si el dominio o la IP cambiaron, ajusta `APP_URL`, `FLUX_STOREFRONT_URL` y `NEXT_PUBLIC_SITE_URL` ahora.
+4. Instala: `./infra/scripts/deploy.sh` (crea una base vacía).
+5. Restaura: `./infra/scripts/restore.sh backups/20261119-030000`
+6. Verifica (sección 6.6) y entra al panel con tu usuario de siempre.
+
+Opciones de `restore.sh`: `--si` no pide confirmación (para scripts) y `--con-configuracion` también reemplaza `.env` y `backend/.env` por los del respaldo (guarda los actuales como `.env.antes-de-restaurar`).
+
+**Prueba una restauración al menos una vez al mes**, idealmente en otra máquina con Docker siguiendo los pasos de arriba.
+
+### 7.4 Actualizar a una nueva versión (sin cortes)
 
 ```bash
 git fetch --tags
@@ -463,7 +508,22 @@ git checkout v0.2.0
 FLUX_VERSION=0.2.0 ./infra/scripts/deploy.sh
 ```
 
-`deploy.sh` respalda primero, construye, migra, limpia cachés, reinicia y verifica salud. Si algo falla, vuelve a la versión anterior con `git checkout` y restaura el respaldo.
+`deploy.sh` respalda primero, construye las imágenes nuevas, aplica las migraciones y cambia el backend y la tienda **sin cortar las visitas**:
+
+1. Levanta un contenedor nuevo junto al antiguo.
+2. Espera a que el nuevo responda sano (Docker lo revisa cada 5 segundos).
+3. Nginx empieza a repartir las visitas entre ambos; si uno no responde, reintenta en el otro.
+4. Apaga el antiguo: termina las peticiones en curso antes de salir.
+
+Si el contenedor nuevo no queda sano, se descarta y **sigue atendiendo la versión anterior**. El worker y el scheduler se reinician al final: terminan la tarea en curso y las demás esperan en la cola, sin perderse.
+
+Esto también se prueba en cada cambio del código: mientras corre una actualización, un script visita sin parar la tienda, la API y el panel, y el job falla si alguna respuesta no es correcta. En una prueba con contenedores de ensayo, el método anterior (recrear los contenedores) dejó 10 de 366 visitas con error 502; el nuevo, 0 de 1.639 en tres cambios seguidos.
+
+**Para quien programa nuevas versiones.** Durante unos segundos conviven la versión antigua y la nueva sobre la misma base, y las migraciones corren antes del cambio. Por eso una migración debe ser compatible con la versión anterior: agregar tablas o columnas (con valor por defecto o que acepten vacío) está bien; borrar o renombrar una columna se hace en dos versiones (primero dejar de usarla, después borrarla).
+
+**Primera actualización desde una versión anterior a la Fase 14.** La tienda ahora se publica a través de Nginx (el puerto 3000 lo abre el contenedor `web`). Esa primera vez hay un corte de pocos segundos mientras el puerto pasa de un contenedor al otro; las siguientes ya son sin cortes.
+
+**Si algo sale mal después de actualizar:** vuelve a la versión anterior con `git checkout v0.1.0 && FLUX_VERSION=0.1.0 ./infra/scripts/deploy.sh`. Si la versión nueva cambió datos que la antigua no entiende, restaura el respaldo que `deploy.sh` hizo antes de empezar (sección 7.3).
 
 **Avisos de seguridad de las dependencias.** Antes de publicar una versión nueva, revisa que no haya paquetes con fallas conocidas (los dos deben decir 0):
 
@@ -471,6 +531,40 @@ FLUX_VERSION=0.2.0 ./infra/scripts/deploy.sh
 cd backend && composer audit
 cd ../storefront && npm audit --omit=dev
 ```
+
+### 7.5 Monitoreo y avisos
+
+La tienda se vigila a sí misma, sin servicios externos. Cada 5 minutos el scheduler ejecuta `flux:monitorear`, que revisa:
+
+| Revisión | Avisa cuando |
+|---|---|
+| Worker y scheduler | No reportan actividad hace más de 3 minutos. |
+| Respaldos | El último falló, nunca se ha hecho uno o el último exitoso tiene más de 26 horas. |
+| Disco | Queda menos de 10 % o menos de 2 GB libres. |
+| Cola de tareas | Hay tareas esperando hace más de 10 minutos. |
+| Tareas fallidas | Falló alguna en las últimas 24 horas. |
+
+Cada problema aparece en el **escritorio del panel** (para usuarios con permiso de sistema) y llega por **correo** a esos mismos usuarios y a `FLUX_ALERT_EMAIL` si lo configuras. El mismo aviso no se repite más de una vez cada 6 horas mientras siga sin resolverse. El correo se envía al instante, sin pasar por la cola, para que llegue aunque el worker esté detenido.
+
+Para revisar a mano: `docker compose -f compose.prod.yml --env-file .env exec app php artisan flux:monitorear --sin-correo`
+
+**Recomendado: una segunda revisión desde el cron del servidor.** Si el contenedor del scheduler se detiene, el monitoreo interno también se detiene. Agrega esta línea al `crontab -e` del usuario `flux` (junto a la del respaldo) para que el aviso salga igual:
+
+```cron
+*/15 * * * * cd /home/flux/tienda && docker compose -f compose.prod.yml --env-file .env exec -T app php artisan flux:monitorear >> backups/monitoreo.log 2>&1
+```
+
+Variables en `backend/.env` (todas opcionales): `FLUX_ALERT_EMAIL`, `FLUX_ALERT_REPEAT_HOURS` (6), `FLUX_BACKUP_MAX_HOURS` (26), `FLUX_DISK_MIN_FREE_PERCENT` (10), `FLUX_DISK_MIN_FREE_GB` (2) y `FLUX_QUEUE_MAX_WAIT_MINUTES` (10).
+
+**Si el servidor entero se cae**, no puede avisar por sí mismo. Como complemento opcional, cualquier monitor de disponibilidad (gratuito o el que ya uses) puede revisar `https://api.mitienda.cl/api/health/ready` cada pocos minutos: responde `"status":"ok"` cuando la base, la caché, el worker y el scheduler están bien, y un código 503 si la base o la caché fallan.
+
+**Registros del servidor:** `docker compose -f compose.prod.yml --env-file .env logs -f app worker scheduler` (los del backend también quedan en el volumen `storage`, en `logs/laravel.log`).
+
+### 7.6 Rendimiento
+
+La tienda se somete a una prueba de carga en cada cambio del código (GitHub Actions, job *Prueba de carga y escaneo OWASP ZAP*). Las metas, los resultados y cómo repetirla en tu servidor están en [docs/rendimiento/prueba-de-carga.md](rendimiento/prueba-de-carga.md).
+
+El backend atiende hasta 12 consultas a la vez (`PHP_FPM_MAX_CHILDREN` en el `.env` de la raíz). Si la VPS tiene poca memoria libre, bájalo a 8; si tiene memoria de sobra y mucho tráfico, puedes subirlo. El cambio se aplica con `./infra/scripts/deploy.sh`.
 
 ## 8. Servicios externos
 

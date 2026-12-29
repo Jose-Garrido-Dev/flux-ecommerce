@@ -1,0 +1,25 @@
+# Lo que nunca debe entrar a las imágenes de Docker (Fase 14).
+# Claves y configuración local: cada servidor usa su propio backend/.env por env_file.
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.production.example
+backups
+.git
+# Dependencias y compilados locales: la imagen instala los suyos
+**/node_modules
+backend/vendor
+storefront/.next
+backend/bootstrap/cache/*.php
+# Datos locales de desarrollo (la imagen solo lleva las carpetas vacías)
+backend/storage/logs/*
+backend/storage/app/private/*
+backend/storage/app/public/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/framework/testing
+backend/database/*.sqlite
