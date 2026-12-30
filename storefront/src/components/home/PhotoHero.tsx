@@ -40,7 +40,7 @@ export function PhotoHero({
         <div className="fade-up flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" style={{ animationDelay: "350ms" }}>
           {subtitle ? <p className="max-w-md text-lg leading-snug sm:text-xl">{subtitle}</p> : <span />}
           {cta && (
-            <CmsLink href={cta.href} className="inline-flex h-14 w-full shrink-0 items-center justify-center rounded-full bg-white px-9 text-base font-semibold text-black transition-colors hover:bg-black hover:text-white sm:w-auto">
+            <CmsLink href={cta.href} className="inline-flex h-14 w-full shrink-0 items-center justify-center rounded-full bg-white px-9 text-base font-semibold text-black transition duration-[var(--motion-fast)] hover:bg-pop-1 active:scale-95 sm:w-auto">
               {cta.label}
             </CmsLink>
           )}

@@ -14,7 +14,7 @@ export function CartButton({ className = "" }: { className?: string }) {
         <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
       </svg>
       {count > 0 && (
-        <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.7rem] font-semibold text-accent-fg tabular-nums">
+        <span key={count} aria-hidden className="bump absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.7rem] font-semibold text-accent-fg tabular-nums">
           {count > 99 ? "99+" : count}
         </span>
       )}

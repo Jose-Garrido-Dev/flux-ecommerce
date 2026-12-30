@@ -117,7 +117,7 @@ class DemoCatalogCommand extends Command
             $parent = $categories[$c['nombre']] = Category::query()->create([
                 'name' => $c['nombre'], 'slug' => 'demo-'.Str::slug($c['nombre']),
                 'position' => $p, 'on_home' => true, 'description' => $c['texto'],
-                'image_media_id' => $this->image('cat-'.Str::slug($c['nombre']), $c['nombre'])->id,
+                'image_media_id' => $this->image('rubro-'.Str::slug($c['nombre']), $c['nombre'])->id,
             ]);
             foreach ($c['hijas'] ?? [] as $i => $child) {
                 $categories[$child] = Category::query()->create([
@@ -225,31 +225,41 @@ class DemoCatalogCommand extends Command
             return;
         }
         $ids = fn (string ...$names) => array_map(fn ($n) => $products[$n]->id, $names);
+        $link = fn (string $name) => '/producto/'.$products[$name]->slug;
+        $slide = fn (string $cutout, string $title, string $text, string $button, string $url, string $color) => [
+            'title' => $title, 'subtitle' => $text, 'image' => $this->image("recorte-$cutout", $title)->id, 'image_style' => 'cutout',
+            'color' => $color, 'button_label' => $button, 'button_link' => $url,
+        ];
         $pages = app(PageService::class);
         $page = $pages->create(['title' => self::HOME_TITLE, 'type' => 'home'], [
-            ['type' => 'hero', 'data' => [
-                'style' => 'image', 'title' => 'Tu casa, a tu manera', 'image' => $this->image('portada', 'Sofá de cuero coñac con luz de tarde')->id,
-                'subtitle' => 'Muebles, luz y detalles con carácter para los espacios que usas todos los días.',
-                'button_label' => 'Ver catálogo', 'button_link' => '/catalogo',
-            ]],
-            ['type' => 'categories', 'data' => ['title' => 'Encuentra tu espacio']],
+            ['type' => 'slides', 'data' => ['items' => [
+                $slide('zapatilla', 'Encuentra algo que te encante', 'Calzado, tecnología, hogar, deporte y más en un solo lugar.', 'Ver catálogo', '/catalogo', '1'),
+                $slide('maleta', 'Lista para salir', 'La Maleta de Cabina viene en cuatro colores.', 'Conocer la maleta', $link('Maleta de Cabina'), '2'),
+                $slide('parlante', 'Sube el volumen', 'Sonido grande en un parlante que cabe en la mano.', 'Escuchar más', $link('Parlante Compacto'), '3'),
+                $slide('vajilla', 'La mesa, a todo color', 'Doce piezas para servir como te gusta.', 'Ver la vajilla', $link('Vajilla Caleta'), '4'),
+            ]]],
+            ['type' => 'categories', 'data' => ['title' => 'Compra por categoría']],
             ['type' => 'products', 'data' => ['title' => 'Los más elegidos', 'source' => 'featured', 'limit' => 10, 'layout' => 'carousel', 'link' => '/catalogo']],
+            ['type' => 'marquee', 'data' => ['items' => array_map(
+                fn ($c) => ['text' => $c, 'link' => '/categoria/demo-'.Str::slug($c)],
+                ['Tecnología', 'Bolsos', 'Calzado', 'Hogar', 'Cocina', 'Deporte', 'Viaje', 'Mascotas'],
+            )]],
             ['type' => 'look', 'data' => [
-                'title' => 'Una noche en casa', 'image' => $this->image('ambiente-noche', 'Living de noche con sofá verde de terciopelo')->id,
-                'text' => 'Terciopelo, madera y luz cálida. Llévate la escena completa o elige tu pieza favorita.',
-                'product_ids' => $ids('Sofá Lastarria', 'Sillón Giratorio Coya', 'Lámpara Domo', 'Alfombra Horizonte'),
+                'title' => 'Escapada de fin de semana', 'image' => $this->image('escena-viaje', 'Maleta naranja abierta sobre una banca de madera')->id,
+                'text' => 'Todo lo que necesitas para salir el viernes y volver el domingo.',
+                'product_ids' => $ids('Maleta de Cabina', 'Mochila de Montaña', 'Paraguas Compacto'),
             ]],
             ['type' => 'products', 'data' => ['title' => 'En oferta por pocos días', 'source' => 'on_sale', 'limit' => 4, 'layout' => 'grid', 'link' => '/catalogo?on_sale=1', 'link_label' => 'Ver ofertas']],
             ['type' => 'banner', 'data' => [
-                'title' => 'Rojo ladrillo, sin miedo', 'text' => 'El Sofá Bellavista convierte cualquier living en el lugar donde todos quieren quedarse.',
-                'image' => $this->image('ambiente-ladrillo', 'Sofá color ladrillo frente a un muro negro')->id,
-                'button_label' => 'Conocer el sofá', 'link' => '/producto/'.$products['Sofá Bellavista']->slug,
+                'title' => 'Aquí manda el gato', 'text' => 'Refugio por dentro, asiento por fuera. La Casa para Gatos se lleva bien con toda la casa.',
+                'image' => $this->image('escena-gato', 'Gato dentro de una casa de felpa gris con patas de madera')->id,
+                'button_label' => 'Ver la casa', 'link' => $link('Casa para Gatos'),
             ]],
             ['type' => 'products', 'data' => ['title' => 'Recién llegados', 'source' => 'newest', 'limit' => 8, 'layout' => 'grid', 'link' => '/catalogo?sort=newest']],
             ['type' => 'look', 'data' => [
-                'title' => 'Café de la mañana', 'image' => $this->image('ambiente-nogal', 'Living luminoso con mesa de centro de nogal')->id,
-                'text' => 'Una mesa que se eleva, cojines tejidos y espacio para dejar la taza.', 'image_side' => 'right',
-                'product_ids' => $ids('Mesa de Centro Nogal', 'Cojín Telar', 'Macetero Pampa'),
+                'title' => 'Hoy se come rico', 'image' => $this->image('escena-mesa', 'Platos calipso sobre una mesa de madera')->id,
+                'text' => 'Una sartén que dura para siempre y una mesa que da gusto mirar.', 'image_side' => 'right',
+                'product_ids' => $ids('Vajilla Caleta', 'Sartén de Hierro', 'Lámpara Domo'),
             ]],
             ['type' => 'brands', 'data' => ['title' => 'Nuestras marcas']],
         ]);

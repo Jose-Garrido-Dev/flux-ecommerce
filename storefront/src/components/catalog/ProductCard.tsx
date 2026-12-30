@@ -32,6 +32,9 @@ export function ProductCard({
         {product.hover_image && (
           <Image src={mediaUrl(product.hover_image.path)} alt="" fill sizes={sizes} className="hover-img object-cover" />
         )}
+        <span aria-hidden className="card-cta absolute inset-x-3 bottom-3 rounded-full bg-pop-1 py-3 text-center text-sm font-semibold text-ink">
+          Ver producto
+        </span>
         <div className="absolute left-3 top-3 flex items-start gap-1.5 text-xs font-semibold">
           {discount ? <span className="rounded-full bg-sale px-2.5 py-1 text-bg">−{discount}%</span> : null}
           {product.in_stock === false ? (

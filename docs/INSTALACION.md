@@ -111,7 +111,7 @@ Te pedirá nombre, correo y contraseña (mínimo 12 caracteres) y le asignará e
 Para ver la tienda con productos mientras desarrollas:
 
 ```bash
-docker compose exec app php artisan flux:demo          # crea 24 productos, categorías, marcas, fotos y una portada de ejemplo
+docker compose exec app php artisan flux:demo          # crea 28 productos de varios rubros, categorías, marcas, fotos y una portada de ejemplo
 docker compose exec app php artisan flux:demo --remove # los borra, sin tocar los datos reales
 ```
 

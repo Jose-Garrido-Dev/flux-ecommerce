@@ -140,7 +140,19 @@ export type MenuLink = { label: string; href: string; children: MenuLink[] };
 export type Menus = { header: MenuLink[]; footer: MenuLink[] };
 
 type Cta = { button_label: string | null };
+/** Diapositiva de la portada animada. */
+export type Slide = {
+  title: string;
+  subtitle: string | null;
+  image: Image;
+  image_style: "photo" | "cutout" | null;
+  color: string | null;
+  button_label: string | null;
+  button_link: string | null;
+};
+
 export type CmsBlock =
+  | { id: string; type: "slides"; data: { items: Slide[] } }
   | { id: string; type: "hero"; data: Cta & { title: string; subtitle: string | null; button_link: string | null; style: "field" | "image" | "split" | null; image: Image | null; products: ProductCard[] } }
   | { id: string; type: "banner"; data: Cta & { title: string | null; text: string | null; link: string | null; image: Image } }
   | { id: string; type: "image_text"; data: Cta & { title: string | null; html: string; link: string | null; image_side: "left" | "right" | null; image: Image | null } }

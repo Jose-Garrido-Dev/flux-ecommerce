@@ -1,45 +1,454 @@
 {
-  "$comentario": "Catálogo de demostración de flux:demo. Cada foto es <id del artículo en Amazon Berkeley Objects>:<n.º de foto>. Las imágenes ya procesadas están en images/ (ver LICENCIA-IMAGENES.md).",
+  "$comentario": "Catálogo de demostración de flux:demo, con productos de varios rubros. Cada foto es <id del artículo en Amazon Berkeley Objects>:<n.º de foto>. «fondo» recorta el producto y lo pone sobre ese color; los «recortes» quedan con fondo transparente y los «retoques» borran logos en esas zonas (en proporción a la foto). Las imágenes ya procesadas están en images/ (ver LICENCIA-IMAGENES.md).",
   "colores": {
-    "crudo": ["Crudo", "#e4dccb"], "piedra": ["Gris piedra", "#a9a59b"], "grafito": ["Grafito", "#55565a"], "negro": ["Negro", "#1d1d1f"], "blanco": ["Blanco", "#f6f6f4"],
-    "marino": ["Azul marino", "#1b3157"], "celeste": ["Celeste", "#a9c6cb"], "petroleo": ["Petróleo", "#1f7480"], "bosque": ["Verde bosque", "#46502b"], "esmeralda": ["Esmeralda", "#0f4f37"], "oliva": ["Oliva", "#8a8240"], "agua": ["Verde agua", "#a9bfb0"],
-    "mostaza": ["Mostaza", "#d3a53f"], "ladrillo": ["Ladrillo", "#93301f"], "burdeo": ["Burdeo", "#5c1a26"], "rosa": ["Rosa", "#dbaea0"], "arena": ["Arena", "#cfb288"], "camel": ["Camel", "#b98a4e"], "conac": ["Coñac", "#a5622f"], "cafe": ["Café", "#4a3020"]
+    "piedra": ["Gris piedra", "#a9a59b"],
+    "grafito": ["Grafito", "#55565a"],
+    "negro": ["Negro", "#1d1d1f"],
+    "blanco": ["Blanco", "#f6f6f4"],
+    "marino": ["Azul marino", "#1b3157"],
+    "petroleo": ["Petróleo", "#1f7480"],
+    "bosque": ["Verde bosque", "#46502b"],
+    "agua": ["Verde agua", "#a9bfb0"],
+    "mostaza": ["Mostaza", "#d3a53f"],
+    "ladrillo": ["Ladrillo", "#93301f"],
+    "burdeo": ["Burdeo", "#5c1a26"],
+    "rosa": ["Rosa", "#dbaea0"],
+    "arena": ["Arena", "#cfb288"],
+    "camel": ["Camel", "#b98a4e"],
+    "conac": ["Coñac", "#a5622f"],
+    "cafe": ["Café", "#4a3020"],
+    "naranja": ["Naranja", "#f0813c"],
+    "azul": ["Azul", "#1f5fd0"],
+    "calipso": ["Calipso", "#1fa3c4"],
+    "rojo": ["Rojo", "#d23a3a"],
+    "lima": ["Lima", "#b7c94a"],
+    "lila": ["Lila", "#a887d6"],
+    "violeta": ["Violeta", "#6d2a86"],
+    "amarillo": ["Amarillo", "#f2b632"],
+    "coral": ["Coral", "#ee5a68"],
+    "menta": ["Menta", "#a9ecc9"],
+    "durazno": ["Durazno", "#f3c3a0"]
   },
-  "materiales": { "terciopelo": "Terciopelo", "lino": "Tejido tipo lino", "cuero": "Cuero", "gamuza": "Gamuza", "madera": "Madera", "metal": "Metal y vidrio", "lana": "Lana", "algodon": "Algodón", "ceramica": "Cerámica" },
-  "marcas": { "Austral": true, "Cordillera Studio": true, "Bruma": true, "Litoral": true },
+  "materiales": {
+    "cuero": "Cuero",
+    "gamuza": "Gamuza",
+    "terciopelo": "Terciopelo",
+    "lino": "Tejido tipo lino",
+    "algodon": "Algodón",
+    "nailon": "Nailon",
+    "textil": "Tejido elástico",
+    "metal": "Metal",
+    "plastico": "Plástico resistente",
+    "vinilo": "Vinilo",
+    "caucho": "Caucho",
+    "melamina": "Melamina",
+    "hierro": "Hierro fundido",
+    "felpa": "Felpa"
+  },
+  "marcas": {
+    "Austral": true,
+    "Cordillera Studio": true,
+    "Bruma": true,
+    "Litoral": true
+  },
   "categorias": [
-    { "nombre": "Sofás", "texto": "Piezas amplias para reunirse, leer o no hacer nada.", "foto": "B07HZ48ZXS:2" },
-    { "nombre": "Sillones", "texto": "El rincón favorito de la casa empieza por un buen asiento.", "foto": "B0746GYJJD:2" },
-    { "nombre": "Comedor", "texto": "Mesas y sillas para sobremesas largas.", "foto": "B07HSF9ZBC:5", "hijas": ["Sillas", "Mesas"] },
-    { "nombre": "Iluminación", "texto": "Luz cálida, bien puesta.", "foto": "B07B5194BM:4" },
-    { "nombre": "Decoración", "texto": "Textiles, alfombras y maceteros que terminan el espacio.", "foto": "B07QB8LPQ6:3", "hijas": ["Textiles", "Maceteros"] },
-    { "nombre": "Calzado", "texto": "Botines y zapatillas para salir de casa.", "foto": "B07PFDS6YG:3", "hijas": ["Botines", "Zapatillas"] }
+    {
+      "nombre": "Tecnología",
+      "texto": "Audio y accesorios para trabajar, jugar y escuchar.",
+      "foto": "B00JZVPIHA:0",
+      "fondo": "#ff9270"
+    },
+    {
+      "nombre": "Bolsos",
+      "texto": "Bolsos y mochilas para todos los días.",
+      "foto": "B078J7NT5G:0",
+      "fondo": "#a3d4ff",
+      "hijas": ["Carteras", "Mochilas"]
+    },
+    {
+      "nombre": "Calzado",
+      "texto": "Botines y zapatillas para salir de casa.",
+      "foto": "B07VBDPGRY:5",
+      "fondo": "#a9e5c3",
+      "hijas": ["Botines", "Zapatillas"]
+    },
+    {
+      "nombre": "Hogar",
+      "texto": "Muebles, luz y textiles con carácter.",
+      "foto": "B071J7Q9XR:0",
+      "fondo": "#ffcb3d",
+      "hijas": ["Muebles", "Iluminación y textiles"]
+    },
+    {
+      "nombre": "Cocina",
+      "texto": "Para cocinar, servir y volver a repetir.",
+      "foto": "B0898C14CJ:4",
+      "fondo": "#ff9270"
+    },
+    {
+      "nombre": "Deporte",
+      "texto": "Equipamiento para entrenar donde quieras.",
+      "foto": "B07F1ZB48H:3",
+      "fondo": "#a3d4ff"
+    },
+    {
+      "nombre": "Viaje",
+      "texto": "Maletas, mochilas y lo necesario para salir.",
+      "foto": "B07PJ5KXLQ:0",
+      "fondo": "#ffcb3d"
+    },
+    {
+      "nombre": "Mascotas",
+      "texto": "Comodidad para los que no hablan, pero mandan.",
+      "foto": "B07HJ9WBW8:3"
+    }
   ],
-  "extras": { "portada": "B075X2WN11:4", "ambiente-ladrillo": "B07B4NW715:3", "ambiente-noche": "B07B4DBBPG:3", "ambiente-nogal": "B07B7ND81Z:1", "ambiente-cuero": "B07HSJKY84:6" },
+  "extras": {
+    "escena-viaje": "B07PLD3LKN:2",
+    "escena-mesa": "B08989SS62:1",
+    "escena-gato": "B07HJ9WBTY:7"
+  },
   "productos": [
-    { "nombre": "Sofá de Cuero Aldea", "categoria": "Sofás", "precio": 899990, "material": "cuero", "destacado": true, "texto": "Tres cuerpos en cuero coñac con costuras a la vista y patas de madera torneada. Mejora con los años.", "colores": { "conac": ["B075X2WN11:0", "B075X2WN11:4", "B075X2WN11:1", "B075X2WN11:3"] } },
-    { "nombre": "Sofá Lastarria", "categoria": "Sofás", "precio": 829990, "material": "terciopelo", "destacado": true, "texto": "Respaldo acanalado en terciopelo y patas doradas. Una pieza que ordena todo el living a su alrededor.", "colores": { "bosque": ["B07B4DBBPG:0", "B07B4DBBPG:3", "B07B4DBBPG:4", "B07B4DBBPG:2"], "marino": ["B07B4N29DG:0", "B07B4N29DG:3", "B07B4N29DG:5", "B07B4N29DG:1"], "grafito": ["B082VLTCM4:0", "B082VLTCM4:2", "B082VLTCM4:6"] } },
-    { "nombre": "Sofá Quillay", "categoria": "Sofás", "precio": 749990, "material": "terciopelo", "texto": "Líneas limpias, asiento profundo y patas metálicas delgadas. Cómodo de verdad, sin ocupar de más.", "colores": { "esmeralda": ["B07HZ48ZXS:0", "B07HZ48ZXS:2", "B07HZ48ZXS:4"], "marino": ["B073ZRNDP4:0", "B073ZRNDP4:4", "B073ZRNDP4:2"], "crudo": ["B072C8Q9N5:0", "B072C8Q9N5:1", "B072C8Q9N5:3"], "piedra": ["B07P6JV16D:0", "B07P6JV16D:1", "B07P6JV16D:2"] } },
-    { "nombre": "Sofá Bellavista", "categoria": "Sofás", "precio": 689990, "material": "terciopelo", "oferta": 20, "texto": "Tres cuerpos de respaldo bajo y brazos rectos. Fácil de combinar, difícil de dejar.", "colores": { "ladrillo": ["B07B4NW715:0", "B07B4NW715:3", "B07B4NW715:6", "B07B4NW715:8"], "crudo": ["B07B4MDGDF:0", "B07B4MDGDF:7", "B07B4MDGDF:3"], "marino": ["B07B4NW6ZQ:0", "B07B4NW6ZQ:6", "B07B4NW6ZQ:3"] } },
-    { "nombre": "Sillón Giratorio Coya", "categoria": "Sillones", "precio": 329990, "material": "terciopelo", "destacado": true, "texto": "Curvo, envolvente y con base giratoria. Para girar hacia la ventana o hacia la conversación.", "colores": { "bosque": ["B0854SM298:0", "B0854SM298:4", "B0854SM298:6"], "mostaza": ["B0854SBWPQ:0", "B0854SBWPQ:5", "B0854SBWPQ:1"], "grafito": ["B07J2VY555:0", "B07J2VY555:2", "B07J2VY555:3"], "crudo": ["B07J2Z2DT6:0", "B07J2Z2DT6:8", "B07J2Z2DT6:4"] } },
-    { "nombre": "Sillón Atacama", "categoria": "Sillones", "precio": 289990, "material": "lino", "destacado": true, "texto": "Marco metálico en tono dorado y cojines gruesos de tacto suave. Liviano a la vista, firme al sentarse.", "colores": { "rosa": ["B0746GYJJD:0", "B0746GYJJD:2", "B0746GYJJD:5"], "celeste": ["B0746H4BNS:0", "B0746H4BNS:3", "B0746H4BNS:4"], "crudo": ["B0746KJVP2:0", "B0746KJVP2:4", "B0746KJVP2:1"] } },
-    { "nombre": "Sillón Loto", "categoria": "Sillones", "precio": 249990, "material": "lino", "oferta": 15, "texto": "Asiento amplio que se abre como una hoja sobre una base de acero cruzada.", "colores": { "petroleo": ["B071J7Q9XR:0", "B071J7Q9XR:1", "B071J7Q9XR:2", "B071J7Q9XR:3"], "mostaza": ["B073G94FW8:0", "B073G94FW8:3", "B073G94FW8:4"], "piedra": ["B071FMSYCH:0", "B071FMSYCH:1", "B071FMSYCH:4"] } },
-    { "nombre": "Poltrona Reñaca", "categoria": "Sillones", "precio": 359990, "material": "lino", "texto": "Respaldo alto con apoyo de cabeza y base giratoria. Pensada para leer hasta tarde.", "colores": { "marino": ["B07QBMQHFS:0", "B07QBMQHFS:2", "B07QBMQHFS:1", "B07QBMQHFS:5"], "piedra": ["B07QCMBCX7:0", "B07QCMBCX7:5", "B07QCMBCX7:4"], "grafito": ["B07QDL469L:0", "B07QDL469L:5", "B07QDL469L:2"] } },
-    { "nombre": "Silla Olmué", "categoria": "Sillas", "precio": 119990, "material": "terciopelo", "destacado": true, "texto": "Respaldo abierto, terciopelo suave y patas en tono bronce. Se ve bien por los cuatro lados.", "colores": { "bosque": ["B07HSF9ZBC:0", "B07HSF9ZBC:5", "B07HSF9ZBC:4", "B07HSF9ZBC:1"], "marino": ["B07HSBRXD4:0", "B07HSBRXD4:3", "B07HSBRXD4:2", "B07HSBRXD4:4"] } },
-    { "nombre": "Silla Tongoy", "categoria": "Sillas", "precio": 129990, "material": "lino", "texto": "Respaldo curvo que abraza la espalda y patas de madera oscura.", "colores": { "mostaza": ["B075YQ8QWK:0", "B075YQ8QWK:3", "B075YQ8QWK:2"], "grafito": ["B075YMN1KY:0", "B075YMN1KY:1", "B075YMN1KY:3"] } },
-    { "nombre": "Par de Sillas Vicuña", "categoria": "Sillas", "precio": 179990, "material": "lino", "oferta": 20, "texto": "Dos sillas livianas de respaldo abierto, listas para la mesa del día a día.", "colores": { "oliva": ["B075YMJ25F:0", "B075YMJ25F:5", "B075YMJ25F:4"], "burdeo": ["B075YMJ254:0", "B075YMJ254:2", "B075YMJ254:1"] } },
-    { "nombre": "Mesa de Comedor Raulí", "categoria": "Mesas", "precio": 549990, "material": "madera", "destacado": true, "texto": "Cubierta y costados de madera recuperada con la veta a la vista. No hay dos iguales.", "colores": { "": ["B07B7BJK89:0", "B07B7BJK89:2", "B07B7BJK89:3", "B07B7BJK89:4"] } },
-    { "nombre": "Mesa de Centro Nogal", "categoria": "Mesas", "precio": 319990, "material": "madera", "texto": "Cubierta que se eleva, espacio para guardar y un detalle claro tipo mármol.", "colores": { "": ["B07B7ND81Z:0", "B07B7ND81Z:1", "B07B7ND81Z:3", "B07B7ND81Z:2"] } },
-    { "nombre": "Lámpara Domo", "categoria": "Iluminación", "precio": 89990, "material": "metal", "destacado": true, "texto": "Pantalla metálica en tono latón y luz que cae suave sobre la mesa.", "colores": { "": ["B082DP5R33:0", "B082DP5R33:5", "B082DP5R33:4"] } },
-    { "nombre": "Lámpara Trípode", "categoria": "Iluminación", "precio": 64990, "material": "madera", "texto": "Tres patas de madera cruzadas y pantalla de tela blanca.", "colores": { "": ["B073P484RQ:0", "B073P484RQ:3", "B073P484RQ:4"] } },
-    { "nombre": "Colgante Cinco Esferas", "categoria": "Iluminación", "precio": 189990, "material": "metal", "destacado": true, "texto": "Cinco esferas de vidrio a distintas alturas. Sobre la mesa, no necesita nada más.", "colores": { "": ["B07B5194BM:0", "B07B5194BM:6", "B07B5194BM:3"] } },
-    { "nombre": "Lámpara de Pie Arco", "categoria": "Iluminación", "precio": 159990, "material": "metal", "oferta": 15, "texto": "Tres brazos ajustables para llevar la luz justo donde la quieres.", "colores": { "": ["B073P25SYK:0", "B073P25SYK:4", "B073P25SYK:3"] } },
-    { "nombre": "Cojín Telar", "categoria": "Textiles", "precio": 24990, "material": "algodon", "texto": "Franjas tejidas de colores que cambian según la luz. El reverso es liso.", "colores": { "ladrillo": ["B074VMF3JW:0", "B074VMF3JW:3", "B074VMF3JW:2"], "marino": ["B074VM1T62:0", "B074VM1T62:2", "B074VM1T62:3"], "camel": ["B074VM8DGX:0", "B074VM8DGX:3", "B074VM8DGX:1"] } },
-    { "nombre": "Alfombra Horizonte", "categoria": "Textiles", "precio": 219990, "material": "lana", "destacado": true, "texto": "Lana tejida con un degradado que recuerda la línea del mar.", "colores": { "marino": ["B0732J9VG6:0", "B0732FTBHN:0", "B0732J9VG6:2"], "camel": ["B0732HD6Y3:0", "B0732K1SGB:0", "B0732HD6Y3:2"] } },
-    { "nombre": "Macetero Pampa", "categoria": "Maceteros", "precio": 39990, "material": "ceramica", "texto": "Cerámica esmaltada sobre una base de madera clara.", "colores": { "marino": ["B07QHL81RH:0", "B07QHL81RH:1", "B07QHL81RH:3"], "agua": ["B07QB8LPQ6:0", "B07QB8LPQ6:3", "B07QB8LPQ6:2"], "piedra": ["B07QJM1BV2:0", "B07QJM1BV2:1", "B07QJM1BV2:3"] } },
-    { "nombre": "Botín Chelsea Gamuza", "categoria": "Botines", "precio": 89990, "material": "gamuza", "tallas": [40, 41, 42, 43, 44], "destacado": true, "texto": "Gamuza suave, elástico a los costados y horma angosta. Se pone en un segundo.", "colores": { "arena": ["B08B28PJC2:3", "B08B28PJC2:1", "B08B28PJC2:4"], "cafe": ["B07FGKP8CD:3", "B07FGKP8CD:1", "B07FGKP8CD:2"] } },
-    { "nombre": "Botín Taco Medio", "categoria": "Botines", "precio": 94990, "material": "cuero", "tallas": [36, 37, 38, 39, 40], "texto": "Cuero con hebilla al costado y taco estable de madera.", "colores": { "conac": ["B07PFDS6YG:3", "B07PFDS6YG:1", "B07PFDS6YG:2"], "burdeo": ["B07PFDV4DN:2", "B07PFDV4DN:4", "B07PFDV4DN:3"], "camel": ["B071FKLR59:3", "B071FKLR59:4", "B071FKLR59:1"] } },
-    { "nombre": "Zapatilla Urbana", "categoria": "Zapatillas", "precio": 59990, "material": "cuero", "tallas": [40, 41, 42, 43, 44], "texto": "La zapatilla lisa que combina con todo. Forro suave y suela cosida.", "colores": { "blanco": ["B06XGDKYBW:2", "B06XGDKYBW:3", "B06XGDKYBW:1"], "piedra": ["B06XGFNTB4:3", "B06XGFNTB4:1", "B06XGFNTB4:4"] } },
-    { "nombre": "Zapatilla Plataforma", "categoria": "Zapatillas", "precio": 64990, "material": "cuero", "oferta": 20, "tallas": [36, 37, 38, 39, 40], "texto": "Suela alta de goma y cuero acanalado. Un poco más de altura, la misma comodidad.", "colores": { "negro": ["B06X9W6ZF1:3", "B06X9W6ZF1:4", "B06X9W6ZF1:1"], "rosa": ["B06X9H746L:1", "B06X9H746L:2", "B06X9H746L:3"], "blanco": ["B06X9W9XZ9:3", "B06X9W9XZ9:1", "B06X9W9XZ9:2"] } }
-  ]
+    {
+      "nombre": "Zapatilla Nube",
+      "categoria": "Zapatillas",
+      "precio": 49990,
+      "material": "textil",
+      "tallas": [36, 37, 38, 39, 40],
+      "destacado": true,
+      "texto": "Tejido elástico que se calza sin cordones y suela liviana para todo el día.",
+      "colores": {
+        "coral": ["B07VBDPRRD:0", "B07VBDPRRD:1", "B07VBDPRRD:2", "B07VBDPRRD:4"],
+        "lila": ["B07VBDPGRY:0", "B07VBDPGRY:5", "B07VBDPGRY:4", "B07VBDPGRY:3"],
+        "menta": ["B07VBDN57K:0", "B07VBDN57K:1", "B07VBDN57K:2", "B07VBDN57K:5"]
+      }
+    },
+    {
+      "nombre": "Bolso Gamuza",
+      "categoria": "Carteras",
+      "precio": 74990,
+      "material": "gamuza",
+      "destacado": true,
+      "texto": "Gamuza en azul intenso, cadena metálica y espacio para llevarlo todo.",
+      "colores": {
+        "azul": ["B06XPF4QKN:0", "B06XPF4QKN:5", "B06XPF4QKN:2", "B06XPF4QKN:4"]
+      }
+    },
+    {
+      "nombre": "Maleta de Cabina",
+      "categoria": "Viaje",
+      "precio": 89990,
+      "material": "plastico",
+      "destacado": true,
+      "texto": "Cuatro ruedas que giran en todas direcciones, cierre con clave y tamaño de cabina.",
+      "colores": {
+        "naranja": ["B07PLD3LKN:0", "B07PLD3LKN:2", "B07PLD3LKN:3", "B07PLD3LKN:4"],
+        "bosque": ["B07PJ5KXLQ:0", "B07PJ5KXLQ:5", "B07PJ5KXLQ:4", "B07PJ5KXLQ:1"],
+        "marino": ["B07PDYBBGV:0", "B07PDYBBGV:5", "B07PDYBBGV:1", "B07PDYBBGV:3"],
+        "durazno": ["B07PKB7Y6F:0", "B07PKB7Y6F:3", "B07PKB7Y6F:4", "B07PKB7Y6F:5"]
+      }
+    },
+    {
+      "nombre": "Parlante Compacto",
+      "categoria": "Tecnología",
+      "precio": 39990,
+      "material": "plastico",
+      "destacado": true,
+      "texto": "Cabe en la palma de la mano y llena la pieza de sonido.",
+      "colores": {
+        "azul": ["B00JZVPIHA:0", "B00JZVPIHA:1", "B00JZVPIHA:4", "B00JZVPIHA:6"]
+      }
+    },
+    {
+      "nombre": "Pesa Rusa",
+      "categoria": "Deporte",
+      "precio": 29990,
+      "material": "vinilo",
+      "destacado": true,
+      "texto": "Base plana, asa ancha y cubierta de vinilo que cuida el piso.",
+      "colores": {
+        "rosa": ["B07F1ZB48H:0", "B07F1ZB48H:2", "B07F1ZB48H:3"],
+        "amarillo": ["B07F1RGTRF:0", "B07F1RGTRF:2", "B07F1RGTRF:1"],
+        "rojo": ["B07F229ZD2:0", "B07F229ZD2:2", "B07F229ZD2:1"]
+      }
+    },
+    {
+      "nombre": "Sillón Loto",
+      "categoria": "Muebles",
+      "precio": 249990,
+      "material": "lino",
+      "texto": "Asiento amplio que se abre como una hoja sobre una base de acero cruzada.",
+      "colores": {
+        "petroleo": ["B071J7Q9XR:0", "B071J7Q9XR:1", "B071J7Q9XR:2", "B071J7Q9XR:3"],
+        "mostaza": ["B073G94FW8:0", "B073G94FW8:3", "B073G94FW8:4"]
+      },
+      "destacado": true
+    },
+    {
+      "nombre": "Vajilla Caleta",
+      "categoria": "Cocina",
+      "precio": 54990,
+      "material": "melamina",
+      "destacado": true,
+      "texto": "Doce piezas livianas con acabado craquelado. No se quiebran al primer descuido.",
+      "colores": {
+        "calipso": ["B08989SS62:0", "B08989SS62:1", "B08989SS62:2", "B08989SS62:3"],
+        "rojo": ["B08988HS8R:0", "B08988HS8R:4", "B08988HS8R:2", "B08988HS8R:3"],
+        "amarillo": ["B08989SL2Z:0", "B08989SL2Z:2", "B08989SL2Z:4", "B08989SL2Z:1"],
+        "lima": ["B0898C14CJ:0", "B0898C14CJ:3", "B0898C14CJ:4", "B0898C14CJ:2"]
+      }
+    },
+    {
+      "nombre": "Zapatilla Plataforma",
+      "categoria": "Zapatillas",
+      "precio": 64990,
+      "material": "cuero",
+      "tallas": [36, 37, 38, 39, 40],
+      "texto": "Suela alta de goma y cuero acanalado. Un poco más de altura, la misma comodidad.",
+      "colores": {
+        "negro": ["B06X9W6ZF1:3", "B06X9W6ZF1:4", "B06X9W6ZF1:1"],
+        "rosa": ["B06X9H746L:1", "B06X9H746L:2", "B06X9H746L:3"],
+        "blanco": ["B06X9W9XZ9:3", "B06X9W9XZ9:1", "B06X9W9XZ9:2"]
+      },
+      "oferta": 20
+    },
+    {
+      "nombre": "Casa para Gatos",
+      "categoria": "Mascotas",
+      "precio": 49990,
+      "material": "felpa",
+      "destacado": true,
+      "texto": "Refugio por dentro, asiento por fuera. Con patas de madera.",
+      "colores": {
+        "rosa": ["B07HJ9WBW8:0", "B07HJ9WBW8:6", "B07HJ9WBW8:1", "B07HJ9WBW8:3"],
+        "piedra": ["B07HJ9WBTY:0", "B07HJ9WBTY:7", "B07HJ9WBTY:4", "B07HJ9WBTY:3"],
+        "negro": ["B07HJJXKWZ:0", "B07HJJXKWZ:5", "B07HJJXKWZ:2", "B07HJJXKWZ:1"]
+      }
+    },
+    {
+      "nombre": "Audífonos Estudio",
+      "categoria": "Tecnología",
+      "precio": 24990,
+      "material": "plastico",
+      "destacado": true,
+      "texto": "Livianos, plegables y con almohadillas suaves para jornadas largas.",
+      "colores": {
+        "naranja": ["B07FY3LK12:0", "B07FY3LK12:3", "B07FY3LK12:1"],
+        "negro": ["B00NBEWB4U:3", "B00NBEWB4U:5", "B00NBEWB4U:6"]
+      }
+    },
+    {
+      "nombre": "Mochila Clásica",
+      "categoria": "Mochilas",
+      "precio": 34990,
+      "material": "nailon",
+      "destacado": true,
+      "texto": "La mochila de siempre, con bolsillo para el computador y colores nuevos.",
+      "colores": {
+        "agua": ["B07CNYSSX1:0", "B07CNYSSX1:2", "B07CNYSSX1:4", "B07CNYSSX1:3"]
+      }
+    },
+    {
+      "nombre": "Botín Taco Medio",
+      "categoria": "Botines",
+      "precio": 94990,
+      "material": "cuero",
+      "tallas": [36, 37, 38, 39, 40],
+      "texto": "Cuero con hebilla al costado y taco estable de madera.",
+      "colores": {
+        "conac": ["B07PFDS6YG:3", "B07PFDS6YG:1", "B07PFDS6YG:2"],
+        "burdeo": ["B07PFDV4DN:2", "B07PFDV4DN:4", "B07PFDV4DN:3"],
+        "camel": ["B071FKLR59:3", "B071FKLR59:4", "B071FKLR59:1"]
+      }
+    },
+    {
+      "nombre": "Sofá Lastarria",
+      "categoria": "Muebles",
+      "precio": 829990,
+      "material": "terciopelo",
+      "texto": "Respaldo acanalado en terciopelo y patas doradas. Una pieza que ordena todo el living a su alrededor.",
+      "colores": {
+        "bosque": ["B07B4DBBPG:0", "B07B4DBBPG:3", "B07B4DBBPG:4", "B07B4DBBPG:2"],
+        "marino": ["B07B4N29DG:0", "B07B4N29DG:3", "B07B4N29DG:5", "B07B4N29DG:1"],
+        "grafito": ["B082VLTCM4:0", "B082VLTCM4:2", "B082VLTCM4:6"]
+      }
+    },
+    {
+      "nombre": "Mouse Ergonómico",
+      "categoria": "Tecnología",
+      "precio": 19990,
+      "material": "plastico",
+      "oferta": 25,
+      "texto": "Forma que sigue la mano y desplazamiento rápido, sin cables.",
+      "colores": {
+        "violeta": ["B0787D6SGT:2", "B0787D6SGT:1", "B0787D6SGT:5"],
+        "grafito": ["B08HCSKXKR:5", "B08HCSKXKR:3", "B08HCSKXKR:4"]
+      }
+    },
+    {
+      "nombre": "Bolso Chevron",
+      "categoria": "Carteras",
+      "precio": 59990,
+      "material": "cuero",
+      "texto": "Costuras en zigzag y un amarillo que alegra cualquier tenida.",
+      "colores": {
+        "mostaza": ["B07WSN29FC:0", "B07WSN29FC:1", "B07WSN29FC:5", "B07WSN29FC:4"]
+      }
+    },
+    {
+      "nombre": "Mancuernas de Neopreno",
+      "categoria": "Deporte",
+      "precio": 22990,
+      "material": "vinilo",
+      "texto": "Un par de 2 kg con agarre suave que no resbala.",
+      "colores": {
+        "azul": ["B078XXP3RH:2", "B078XXP3RH:0", "B078XXP3RH:1"]
+      }
+    },
+    {
+      "nombre": "Silla Olmué",
+      "categoria": "Muebles",
+      "precio": 119990,
+      "material": "terciopelo",
+      "texto": "Respaldo abierto, terciopelo suave y patas en tono bronce. Se ve bien por los cuatro lados.",
+      "colores": {
+        "bosque": ["B07HSF9ZBC:0", "B07HSF9ZBC:5", "B07HSF9ZBC:4", "B07HSF9ZBC:1"],
+        "marino": ["B07HSBRXD4:0", "B07HSBRXD4:3", "B07HSBRXD4:2", "B07HSBRXD4:4"]
+      }
+    },
+    {
+      "nombre": "Transportador Plegable",
+      "categoria": "Mascotas",
+      "precio": 44990,
+      "material": "nailon",
+      "oferta": 15,
+      "texto": "Se arma en segundos, se ventila por todos lados y se guarda plano.",
+      "colores": {
+        "azul": ["B07GPKP27B:0", "B07GPKP27B:3", "B07GPKP27B:2", "B07GPKP27B:1"],
+        "burdeo": ["B07GPJD48V:0", "B07GPJD48V:2", "B07GPJD48V:1", "B07GPJD48V:6"]
+      }
+    },
+    {
+      "nombre": "Mochila de Montaña",
+      "categoria": "Viaje",
+      "precio": 64990,
+      "material": "nailon",
+      "texto": "Veinticinco litros, espalda ventilada y cubierta para la lluvia.",
+      "colores": {
+        "azul": ["B07PDKFHJC:0", "B07PDKFHJC:1", "B07PDKFHJC:3", "B07PDKFHJC:5"]
+      }
+    },
+    {
+      "nombre": "Botín Chelsea Gamuza",
+      "categoria": "Botines",
+      "precio": 89990,
+      "material": "gamuza",
+      "tallas": [40, 41, 42, 43, 44],
+      "texto": "Gamuza suave, elástico a los costados y horma angosta. Se pone en un segundo.",
+      "colores": {
+        "arena": ["B08B28PJC2:3", "B08B28PJC2:1", "B08B28PJC2:4"],
+        "cafe": ["B07FGKP8CD:3", "B07FGKP8CD:1", "B07FGKP8CD:2"]
+      }
+    },
+    {
+      "nombre": "Sartén de Hierro",
+      "categoria": "Cocina",
+      "precio": 27990,
+      "material": "hierro",
+      "texto": "Se calienta parejo y dura toda la vida. Va de la cocina al horno.",
+      "colores": {
+        "": ["B073Q8P6CK:4", "B073Q8P6CK:5", "B073Q8P6CK:0"]
+      }
+    },
+    {
+      "nombre": "Lámpara Domo",
+      "categoria": "Iluminación y textiles",
+      "precio": 89990,
+      "material": "metal",
+      "texto": "Pantalla metálica en tono latón y luz que cae suave sobre la mesa.",
+      "colores": {
+        "": ["B082DP5R33:0", "B082DP5R33:5", "B082DP5R33:4"]
+      }
+    },
+    {
+      "nombre": "Mat de Yoga",
+      "categoria": "Deporte",
+      "precio": 26990,
+      "material": "caucho",
+      "texto": "Superficie suave que se afirma mejor cuando transpiras.",
+      "colores": {
+        "lila": ["B07R7XH1HY:0", "B07R7XH1HY:2", "B07R7XH1HY:3"]
+      }
+    },
+    {
+      "nombre": "Bolso Paseo",
+      "categoria": "Carteras",
+      "precio": 49990,
+      "material": "cuero",
+      "oferta": 20,
+      "texto": "Dos asas, correa larga y un cierre que abre de lado a lado.",
+      "colores": {
+        "rosa": ["B07YXCCFDQ:0", "B07YXCCFDQ:3", "B07YXCCFDQ:1"],
+        "negro": ["B07YX8R7W7:0", "B07YX8R7W7:5", "B07YX8R7W7:3"]
+      }
+    },
+    {
+      "nombre": "Paraguas Compacto",
+      "categoria": "Viaje",
+      "precio": 17990,
+      "material": "nailon",
+      "texto": "Se abre con un botón y su doble capa resiste el viento.",
+      "colores": {
+        "marino": ["B07BHFLJGV:0", "B07BHFLJGV:3", "B07BHFLJGV:5"],
+        "bosque": ["B07BHFTJGM:0", "B07BHFTJGM:4", "B07BHFTJGM:5"]
+      }
+    },
+    {
+      "nombre": "Mochila Urbana",
+      "categoria": "Mochilas",
+      "precio": 39990,
+      "material": "nailon",
+      "texto": "Compartimento acolchado, bolsillos por todos lados y espalda ventilada.",
+      "colores": {
+        "burdeo": ["B078J7NT5G:0", "B078J7NT5G:3", "B078J7NT5G:5", "B078J7NT5G:4"]
+      }
+    },
+    {
+      "nombre": "Cojín Telar",
+      "categoria": "Iluminación y textiles",
+      "precio": 24990,
+      "material": "algodon",
+      "texto": "Franjas tejidas de colores que cambian según la luz. El reverso es liso.",
+      "colores": {
+        "ladrillo": ["B074VMF3JW:0", "B074VMF3JW:3", "B074VMF3JW:2"],
+        "marino": ["B074VM1T62:0", "B074VM1T62:2", "B074VM1T62:3"],
+        "camel": ["B074VM8DGX:0", "B074VM8DGX:3", "B074VM8DGX:1"]
+      }
+    },
+    {
+      "nombre": "Bloques de Yoga",
+      "categoria": "Deporte",
+      "precio": 14990,
+      "material": "caucho",
+      "texto": "Un par de bloques firmes para llegar un poco más lejos.",
+      "colores": {
+        "lila": ["B01FN7XA38:0", "B01FN7XA38:4", "B01FN7XA38:5"]
+      }
+    }
+  ],
+  "recortes": {
+    "recorte-zapatilla": "B07VBDPRRD:1",
+    "recorte-maleta": "B07PLD3LKN:0",
+    "recorte-parlante": "B00JZVPIHA:0",
+    "recorte-vajilla": "B08988HS8R:2"
+  },
+  "retoques": {
+    "recorte-zapatilla": [
+      [0.04, 0, 0.17, 0.25],
+      [0.04, 0.25, 0.12, 0.48],
+      [0.3, 0, 0.4, 0.05],
+      [0.56, 0.02, 0.72, 0.24],
+      [0.86, 0, 0.95, 0.24]
+    ]
+  }
 }

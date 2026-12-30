@@ -7,7 +7,7 @@
  * Estos valores son el tema por defecto, Estudio, y el respaldo si la API no responde.
  */
 :root {
-  /* Color. Tema "Estudio": blanco y casi negro para que manden las fotos; el rojo ladrillo queda solo para ofertas. */
+  /* Color. Tema "Estudio": blanco y casi negro con cuatro colores vivos; el rojo ladrillo queda solo para ofertas. */
   --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-subtle: #f1f1ef;      /* fondo de estudio de las fotos */
@@ -20,6 +20,11 @@
   --color-hot: #ff8661;         /* ladrillo claro (sobre oscuro) */
   --color-border: #e2e2de;
   --color-focus: #161614;
+  /* Colores vivos: portada animada, categorías, cinta y botones al pasar el mouse. Siempre con texto en tinta (--color-ink) */
+  --color-pop-1: #ffcb3d;
+  --color-pop-2: #a3d4ff;
+  --color-pop-3: #ff9270;
+  --color-pop-4: #a9e5c3;
   /* Campo de color de marca (portada sin foto) */
   --color-field: #93301f;
   --color-field-fg: #ffffff;
@@ -91,6 +96,10 @@
   --color-field-fg: var(--color-field-fg);
   --color-field-muted: var(--color-field-muted);
   --color-border: var(--color-border);
+  --color-pop-1: var(--color-pop-1);
+  --color-pop-2: var(--color-pop-2);
+  --color-pop-3: var(--color-pop-3);
+  --color-pop-4: var(--color-pop-4);
   --color-ink: var(--color-ink);
   --color-ink-2: var(--color-ink-2);
   --color-ink-fg: var(--color-ink-fg);
@@ -169,6 +178,44 @@ body {
 .word { display: inline-block; animation: word-up var(--motion-slow) var(--ease-out) both; }
 @keyframes word-up { from { transform: translateY(105%); } to { transform: none; } }
 
+/* Portada animada: el fondo cambia de color y el producto entra girando mientras el anterior sale */
+.stage { background: var(--stage); transition: background-color 900ms var(--ease-out); }
+.stage-shape {
+  position: absolute;
+  z-index: -1;
+  right: -8%;
+  top: 50%;
+  width: min(62vw, 58rem);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background: rgb(255 255 255 / 0.32);
+  border-radius: 50%;
+  transition: border-radius 1.2s var(--ease-out), rotate 1.2s var(--ease-out), scale 1.2s var(--ease-out);
+}
+.stage-shape[data-shape="1"] { border-radius: 24%; rotate: 24deg; scale: 0.86; }
+.stage-shape[data-shape="2"] { border-radius: 50% 12% 50% 12%; rotate: -18deg; scale: 0.94; }
+@media (max-width: 1023px) { .stage-shape { width: 118vw; right: -30%; top: 72%; } }
+.slide { visibility: hidden; transition: visibility 0s 700ms; }
+.slide[data-state="active"] { visibility: visible; transition-delay: 0s; }
+.slide-media { transition: transform 1s var(--ease-out), opacity 450ms; }
+.slide[data-state="idle"] .slide-media { transform: translateX(55%) rotate(16deg) scale(0.8); opacity: 0; transition: none; }
+.slide[data-state="past"] .slide-media { transform: translateX(-45%) rotate(-14deg) scale(0.8); opacity: 0; }
+.slide:not([data-state="active"]) :is(h1, h2, .slide-text) { opacity: 0; transition: opacity 180ms; }
+.slide:not([data-state="active"]) .word, .slide:not([data-state="active"]) .slide-text { animation: none; }
+.slide-text { animation: fade-up var(--motion-slow) 260ms var(--ease-out) both; }
+.slide-cta { transition: transform var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast); }
+.slide-cta:hover { background: #fff; color: var(--color-ink); }
+.slide-cta:active { scale: 0.96; }
+.float { animation: float 6s ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(-1.5%) rotate(-1.5deg); } to { transform: translateY(2.5%) rotate(2deg); } }
+.stage-progress { animation: progress 6s linear both; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stage:is(:hover, :focus-within, [data-paused]) .stage-progress, .stage[data-paused] .float { animation-play-state: paused; }
+
+/* Contador del carrito: salta cada vez que cambia */
+.bump { animation: bump 500ms var(--ease-out); }
+@keyframes bump { 0% { transform: scale(0.4); } 45% { transform: scale(1.35); } 100% { transform: none; } }
+
 .fade-up { animation: fade-up var(--motion-slow) var(--ease-out) both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
@@ -181,8 +228,11 @@ body {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .drift { animation: drift linear both; animation-timeline: view(); }
+    /* Banner: parte como tarjeta y se abre a todo el ancho al bajar */
+    .unfold { animation: unfold linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
   }
 }
+@keyframes unfold { from { clip-path: inset(9% 2.2% 3% 2.2% round 40px); } to { clip-path: inset(0 0 0 0 round 0px); } }
 @keyframes drift { from { transform: translateY(-6%) scale(1.13); } to { transform: translateY(6%) scale(1.13); } }
 
 .site-header:has(details[open], .mega:hover, .mega:focus-within) { background: var(--color-bg); }
@@ -198,13 +248,20 @@ body:has([data-hero-overlay]) .site-header:not([data-scrolled], :has(details[ope
   --color-focus: #fff;
 }
 
+/* Sobre la portada animada (fondos claros y vivos) el encabezado va en tinta */
+body:has([data-hero-overlay="light"]) .site-header:not([data-scrolled], :has(details[open]), :has(.mega:hover), :has(.mega:focus-within)) {
+  color: var(--color-ink);
+  --color-subtle: rgb(255 255 255 / 0.45);
+  --color-focus: var(--color-ink);
+}
+
 /* Cinta en movimiento */
 .marquee { display: flex; width: max-content; animation: marquee var(--marquee-duration, 40s) linear infinite; }
 .marquee-wrap:hover .marquee { animation-play-state: paused; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* Aparición al hacer scroll. Solo se oculta si hay JavaScript (clase .js en <html>), así nunca queda contenido invisible. */
-.js [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
+.js [data-reveal] { opacity: 0; transform: translateY(44px) scale(0.97); transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
 .js [data-reveal].is-visible { opacity: 1; transform: none; }
 
 /* Transición entre páginas (template.tsx se vuelve a montar en cada navegación) */
@@ -216,8 +273,10 @@ body:has([data-hero-overlay]) .site-header:not([data-scrolled], :has(details[ope
 .card-media .main-img { transition: transform 1.2s var(--ease-out); }
 @media (hover: hover) {
   .group:hover .card-media .hover-img { opacity: 1; }
-  .group:hover .card-media .main-img { transform: scale(1.04); }
+  .group:hover .card-media .main-img { transform: scale(1.06); }
+  .group:hover .card-cta { transform: none; opacity: 1; }
 }
+.card-cta { transform: translateY(130%); opacity: 0; transition: transform var(--motion) var(--ease-out), opacity var(--motion-fast); }
 
 /* Ocultar barra de desplazamiento del carrusel manteniendo el scroll */
 .no-scrollbar { scrollbar-width: none; }
@@ -232,7 +291,8 @@ body:has([data-hero-overlay]) .site-header:not([data-scrolled], :has(details[ope
     transition-duration: 0.01ms !important;
   }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .marquee { animation: none; }
+  .marquee, .float, .stage-progress { animation: none !important; }
+  .slide-media { transform: none !important; }
   .group:hover .card-media .main-img { transform: none; }
 }
 

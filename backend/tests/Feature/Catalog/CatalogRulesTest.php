@@ -110,7 +110,7 @@ class CatalogRulesTest extends TestCase
         Storage::disk('public')->assertExists('demo/demo-silla-olmue-bosque-1.webp');
         $real = $this->product('Producto real', [['price' => 1000]]);
 
-        $this->assertSame('hero', $this->getJson('/api/storefront/v1/home')->json('data.page.blocks.0.type'));
+        $this->assertSame('slides', $this->getJson('/api/storefront/v1/home')->json('data.page.blocks.0.type'));
 
         $this->artisan('flux:demo --remove')->assertSuccessful();
         $this->assertNull($this->getJson('/api/storefront/v1/home')->json('data.page'));

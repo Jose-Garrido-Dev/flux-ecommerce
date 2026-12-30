@@ -244,6 +244,28 @@ class PageBuilderTest extends TestCase
         $this->assertSame([$image->id], BlockSchema::mediaIds($page->latestVersion()->first()->blocks));
     }
 
+    public function test_slides_block_resolves_and_protects_the_image_of_each_slide(): void
+    {
+        $image = $this->media();
+        $page = $this->pages->create(['title' => 'Portada', 'type' => 'home'], [
+            ['type' => 'slides', 'data' => ['items' => [
+                ['title' => 'Lista para salir', 'image' => $image->id, 'image_style' => 'cutout', 'color' => '2', 'button_label' => 'Ver', 'button_link' => '/catalogo'],
+                ['title' => 'Sin elegir estilo', 'image' => $image->id],
+            ]]],
+        ]);
+        $this->pages->publish($page);
+
+        $items = $this->getJson(self::API.'/home')->assertOk()->json('data.page.blocks.0.data.items');
+        $this->assertSame(['cutout', 'photo'], array_column($items, 'image_style'));
+        $this->assertSame(['2', null], array_column($items, 'color'));
+        $this->assertSame('contenido/foto.jpg', $items[0]['image']['path']);
+        $this->assertSame(['Página: Portada'], app(MediaUsage::class)->for($image));
+
+        $this->assertThrows(fn () => $this->pages->create(['title' => 'Otra', 'slug' => 'otra'], [
+            ['type' => 'slides', 'data' => ['items' => [['title' => 'Sin imagen']]]],
+        ]), ValidationException::class, 'Imagen');
+    }
+
     public function test_the_block_schema_is_shared_with_the_storefront(): void
     {
         $copy = base_path('../storefront/src/lib/cms-blocks.json');

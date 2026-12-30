@@ -1,12 +1,14 @@
 import Link from "next/link";
 
-/** Cinta con nombres (marcas, categorías) en movimiento continuo. */
-export function Marquee({ items }: { items: { label: string; href: string }[] }) {
+const DOTS = ["bg-pop-1", "bg-pop-2", "bg-pop-3", "bg-pop-4"];
+
+/** Cinta con nombres (marcas, categorías) en movimiento continuo; `band` la pinta sobre un color vivo. */
+export function Marquee({ items, band = false }: { items: { label: string; href: string }[]; band?: boolean }) {
   if (items.length === 0) return null;
   const loop = Array.from({ length: Math.max(2, Math.ceil(10 / items.length)) }, () => items).flat();
 
   return (
-    <div className="marquee-wrap relative overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+    <div className={`marquee-wrap relative overflow-hidden ${band ? "bg-pop-1 py-7 text-ink sm:py-9" : "py-2 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"}`}>
       <ul className="sr-only">
         {items.map((it) => (
           <li key={it.href}>
@@ -25,7 +27,7 @@ export function Marquee({ items }: { items: { label: string; href: string }[] })
                 className="flex items-center gap-10 px-5 font-display title-1 transition-opacity hover:opacity-60"
               >
                 <span>{it.label}</span>
-                <span className="h-2.5 w-2.5 rounded-full bg-sale" />
+                <span className={`h-3 w-3 rounded-full ${band ? "bg-ink" : DOTS[i % 4]}`} />
               </Link>
             ))}
           </div>

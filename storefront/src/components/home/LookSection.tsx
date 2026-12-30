@@ -5,7 +5,7 @@ import { mediaUrl } from "@/lib/format";
 import { Price } from "@/components/ui/Price";
 import { Container } from "@/components/ui/Container";
 
-/** "Compra el ambiente": una foto grande y los productos que aparecen en ella. */
+/** "Compra el conjunto": una foto grande y los productos que aparecen en ella. */
 export function LookSection({ title, text, image, products, side }: { title: string; text: string | null; image: ImageT; products: ProductCard[]; side: "left" | "right" }) {
   return (
     <Container className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-14">
@@ -20,7 +20,7 @@ export function LookSection({ title, text, image, products, side }: { title: str
         <ul className="mt-8 divide-y divide-border border-y border-border">
           {products.map((p) => (
             <li key={p.id}>
-              <Link href={`/producto/${p.slug}`} className="group flex items-center gap-5 py-4">
+              <Link href={`/producto/${p.slug}`} className="group flex items-center gap-5 rounded-[var(--radius-sm)] py-4 transition-[padding,background-color] duration-[var(--motion)] ease-[var(--ease-out)] hover:bg-subtle hover:px-4">
                 <span className="relative h-24 w-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-subtle">
                   {p.image && <Image src={mediaUrl(p.image.path)} alt="" fill sizes="5rem" className="object-cover" />}
                 </span>

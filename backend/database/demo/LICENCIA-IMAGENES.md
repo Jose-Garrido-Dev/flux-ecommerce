@@ -7,7 +7,7 @@ Las imágenes de `images/` provienen de **Amazon Berkeley Objects (ABO)**, publi
 - Conjunto de datos: Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora (Amazon.com), Jasmine Collins y Jitendra Malik (UC Berkeley)
 - Origen: https://amazon-berkeley-objects.s3.amazonaws.com/index.html
 
-**Cambios hechos:** recorte, cambio de tamaño, fondo gris claro común y conversión a WebP
+**Cambios hechos:** recorte, productos sin fondo o sobre un color, borrado de logos en algunas fotos, cambio de tamaño, fondo gris claro común y conversión a WebP
 (`infra/demo-fotos/construir.py`). El artículo de origen de cada foto está en `catalogo.json`.
 
 Los nombres, marcas, precios y textos del catálogo de demostración son inventados y no tienen relación

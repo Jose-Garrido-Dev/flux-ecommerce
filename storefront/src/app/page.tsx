@@ -6,7 +6,6 @@ import { Container } from "@/components/ui/Container";
 import { ProductCard, ProductGrid } from "@/components/catalog/ProductCard";
 import { Carousel } from "@/components/motion/Carousel";
 import { Hero } from "@/components/home/Hero";
-import { PhotoHero } from "@/components/home/PhotoHero";
 import { CategoryBento } from "@/components/home/CategoryBento";
 import { SaleSection } from "@/components/home/SaleSection";
 import { SectionHeading } from "@/components/home/SectionHeading";
@@ -48,17 +47,11 @@ export default async function Home() {
   }
 
   const empty = !home || (home.featured.length === 0 && home.newest.length === 0);
-  // Sin portada armada en el panel, la foto de la primera categoría que tenga una hace de portada
-  const lead = home?.categories.find((c) => c.image);
   const title = store.tagline ?? store.name;
 
   return (
     <>
-      {lead?.image ? (
-        <PhotoHero title={title} image={lead.image} cta={{ label: "Ver catálogo", href: "/catalogo" }} />
-      ) : (
-        <Hero title={title} products={home ? [...home.featured, ...home.newest] : []} />
-      )}
+      <Hero title={title} products={home ? [...home.featured, ...home.newest] : []} />
 
       {empty ? (
         <Container className="py-24">

@@ -5,7 +5,7 @@
 ## Temas disponibles
 | Tema | Estilo |
 | --- | --- |
-| Estudio | El de Flux: blanco y negro, fotos grandes y títulos anchos |
+| Estudio | El de Flux, para cualquier rubro: blanco y negro con cuatro colores vivos y títulos anchos |
 | Lapislázuli | Azul lapislázuli, títulos angostos y pesados |
 | Minimalista | Blanco y negro, esquinas rectas y mucho aire. Deja todo el protagonismo a las fotos |
 | Fashion | Tonos crema y vino, títulos con serifa y botones en píldora. Para moda y accesorios |

@@ -56,12 +56,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <>
       {category.image ? (
-        <header data-hero-overlay className="relative isolate flex min-h-[24rem] items-end overflow-hidden bg-ink text-white lg:min-h-[min(62svh,38rem)]">
-          <div className="settle absolute inset-0 -z-20">
-            <Image src={mediaUrl(category.image.path)} alt="" fill priority sizes="100vw" className="object-cover" />
+        <header className="grid overflow-hidden text-ink md:grid-cols-2" style={{ background: `var(--color-pop-${tone(category.slug)})` }}>
+          <Container className="flex flex-col justify-center py-10 sm:py-14 md:max-w-none md:pr-6 2xl:pl-[max(2.5rem,calc((100vw-92rem)/2+2.5rem))]">
+            <div className="fade-up">{heading}</div>
+          </Container>
+          <div className="relative min-h-60 overflow-hidden md:min-h-[min(46svh,26rem)]">
+            <Image src={mediaUrl(category.image.path)} alt="" fill priority sizes="(min-width: 768px) 50vw, 100vw" className="settle object-cover" />
           </div>
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 to-black/55" />
-          <Container className="pb-8 pt-28 sm:pb-12">{heading}</Container>
         </header>
       ) : (
         <Container className="pt-10">{heading}</Container>
@@ -74,4 +75,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       </Container>
     </>
   );
+}
+
+/** Color vivo del tema para la categoría: siempre el mismo para el mismo nombre. */
+function tone(slug: string): number {
+  return ([...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % 4) + 1;
 }

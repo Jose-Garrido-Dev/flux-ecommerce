@@ -33,7 +33,8 @@ Antes de guardar y de publicar se revisa cada bloque: campos obligatorios, largo
 | Categorías | Mosaico de categorías. Vacío = las marcadas *En portada* |
 | Marcas | Logos o cinta de marcas. Vacío = las marcadas *Mostrar en portada* |
 | Cinta de frases | Frases en movimiento (envío gratis, cambios sin costo) |
-| Compra el ambiente | Foto grande de un ambiente con hasta 4 productos que aparecen en ella |
+| Portada animada | Hasta 6 diapositivas a todo color que cambian solas, cada una con un producto grande. Para el mejor efecto sube el producto sin fondo (PNG o WebP transparente) y elige ese tipo de imagen |
+| Compra el conjunto | Foto grande de un conjunto (una tenida, un escritorio, una mesa) con hasta 4 productos que aparecen en ella |
 | Cuenta regresiva | Temporizador hasta una fecha. Al vencer, el bloque se oculta solo |
 | Testimonios | Opiniones escritas por la tienda, con estrellas opcionales |
 | Preguntas frecuentes | Preguntas que se abren al hacer clic |

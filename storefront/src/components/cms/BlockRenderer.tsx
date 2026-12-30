@@ -7,6 +7,7 @@ import { ProductCard, ProductGrid } from "@/components/catalog/ProductCard";
 import { Carousel } from "@/components/motion/Carousel";
 import { Countdown } from "@/components/motion/Countdown";
 import { Hero } from "@/components/home/Hero";
+import { SlidesHero } from "@/components/home/SlidesHero";
 import { PhotoHero } from "@/components/home/PhotoHero";
 import { LookSection } from "@/components/home/LookSection";
 import { CategoryBento } from "@/components/home/CategoryBento";
@@ -21,7 +22,7 @@ import { CmsLink } from "./CmsLink";
  */
 export function BlockRenderer({ blocks, headingLevel = 1 }: { blocks: CmsBlock[]; headingLevel?: 1 | 2 }) {
   // El primer titular de la página es <h1> solo si la página no tiene otro
-  const firstHeroIndex = headingLevel === 1 ? blocks.findIndex((b) => b.type === "hero") : -1;
+  const firstHeroIndex = headingLevel === 1 ? blocks.findIndex((b) => b.type === "hero" || b.type === "slides") : -1;
 
   return (
     <>
@@ -32,13 +33,20 @@ export function BlockRenderer({ blocks, headingLevel = 1 }: { blocks: CmsBlock[]
   );
 }
 
-const btnLight = "inline-flex h-14 shrink-0 items-center self-start rounded-full bg-white px-9 text-base font-semibold text-black transition-colors hover:bg-black hover:text-white group-hover:bg-black group-hover:text-white lg:self-auto";
-const btnAccent = "inline-flex h-14 items-center rounded-full bg-accent px-9 text-base font-semibold text-accent-fg transition-opacity hover:opacity-85";
+const btnLight = "inline-flex h-14 shrink-0 items-center self-start rounded-full bg-white px-9 text-base font-semibold text-black transition duration-[var(--motion-fast)] hover:bg-pop-1 group-hover:bg-pop-1 active:scale-95 lg:self-auto";
+const btnAccent = "inline-flex h-14 items-center rounded-full bg-accent px-9 text-base font-semibold text-accent-fg transition duration-[var(--motion-fast)] hover:bg-pop-1 hover:text-ink active:scale-95";
 
 function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: boolean }) {
   const space = first ? "" : "pt-20 sm:pt-28";
 
   switch (block.type) {
+    case "slides":
+      return (
+        <div className={space}>
+          <SlidesHero slides={block.data.items} first={first} h1={h1} />
+        </div>
+      );
+
     case "hero": {
       const d = block.data;
       const cta = d.button_label && d.button_link ? { label: d.button_label, href: d.button_link } : null;
@@ -46,7 +54,7 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
       if ((d.style ?? "field") === "field" || !d.image) {
         return (
           <div className={first ? "" : space}>
-            <Hero title={d.title} subtitle={d.subtitle} products={d.products} cta={cta} as={Title} />
+            <Hero title={d.title} subtitle={d.subtitle} products={d.products} cta={cta} first={first} as={Title} />
           </div>
         );
       }
@@ -78,9 +86,9 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
     case "banner": {
       const d = block.data;
       const inner = (
-        <div className="relative isolate flex min-h-[32rem] items-end overflow-hidden bg-ink text-white lg:min-h-[min(86svh,54rem)]">
+        <div className="unfold relative isolate flex min-h-[32rem] items-end overflow-hidden bg-ink text-white lg:min-h-[min(86svh,54rem)]">
           <Image src={mediaUrl(d.image.path)} alt={d.image.alt} fill sizes="(max-aspect-ratio: 1/1) 70vh, 100vw" className="drift -z-20 object-cover" />
-          {(d.title || d.text) && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 via-50% to-transparent" />}
+          {(d.title || d.text) && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/50 via-55% to-transparent lg:from-black/75 lg:via-black/20 lg:via-50%" />}
           <Container className="flex flex-col gap-6 py-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between">
             <div>
               {d.title && <h2 className="max-w-[18ch] font-display title-1">{d.title}</h2>}
@@ -197,8 +205,8 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
 
     case "marquee":
       return (
-        <div className={space}>
-          <Marquee items={block.data.items.map((it) => ({ label: it.text, href: it.link ?? "/catalogo" }))} />
+        <div className={first ? "" : "mt-20 sm:mt-28"}>
+          <Marquee band items={block.data.items.map((it) => ({ label: it.text, href: it.link ?? "/catalogo" }))} />
         </div>
       );
 

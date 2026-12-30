@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Marca el encabezado con data-scrolled al bajar: sobre una foto de portada deja de ser transparente. */
+/** Marca el encabezado con data-scrolled al bajar: sobre la portada deja de ser transparente. */
 export function HeaderScroll() {
   const ref = useRef<HTMLSpanElement>(null);
 

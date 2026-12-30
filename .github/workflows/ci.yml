@@ -233,15 +233,15 @@ jobs:
         run: |
           set -x
           docker compose exec -T app php artisan flux:demo
-          curl -gfsS "http://127.0.0.1:8000/api/storefront/v1/catalog/products?filter[color]=marino" | grep -q '"total":8'
+          curl -gfsS "http://127.0.0.1:8000/api/storefront/v1/catalog/products?filter[color]=marino" | grep -q '"total":5'
           # Imagen servida por Nginx desde storage y por la tienda en /media
           curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8000/storage/demo/demo-silla-olmue-bosque-1.webp | grep -q "200 image/webp"
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3000/media/demo/demo-silla-olmue-bosque-1.webp && break; sleep 3; done
           curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" "http://127.0.0.1:3000/_next/image?url=%2Fmedia%2Fdemo%2Fdemo-silla-olmue-bosque-1.webp&w=640&q=75" | grep -q "^200 image/"
           n=0
-          for u in /catalogo /categoria/demo-comedor /producto/demo-silla-olmue "/buscar?q=silla"; do
+          for u in /catalogo /categoria/demo-hogar /producto/demo-silla-olmue "/buscar?q=silla"; do
             for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:3000$u" -o page.html && break; sleep 3; done
-            grep -q "Silla Olmué\|Sofá de Cuero Aldea" page.html
+            grep -q "Silla Olmué\|Maleta de Cabina" page.html
             n=$((n+1)); cp page.html "pagina-$n.html"
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/producto/no-existe)" = 404
