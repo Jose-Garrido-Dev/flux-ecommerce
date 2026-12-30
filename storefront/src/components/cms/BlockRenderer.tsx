@@ -7,6 +7,8 @@ import { ProductCard, ProductGrid } from "@/components/catalog/ProductCard";
 import { Carousel } from "@/components/motion/Carousel";
 import { Countdown } from "@/components/motion/Countdown";
 import { Hero } from "@/components/home/Hero";
+import { PhotoHero } from "@/components/home/PhotoHero";
+import { LookSection } from "@/components/home/LookSection";
 import { CategoryBento } from "@/components/home/CategoryBento";
 import { Marquee } from "@/components/home/Marquee";
 import { SectionHeading } from "@/components/home/SectionHeading";
@@ -30,11 +32,11 @@ export function BlockRenderer({ blocks, headingLevel = 1 }: { blocks: CmsBlock[]
   );
 }
 
-const btnLight = "inline-flex h-12 items-center rounded-full bg-white px-7 text-sm font-semibold text-black transition-transform hover:scale-[1.03]";
-const btnAccent = "inline-flex h-12 items-center rounded-full bg-accent px-7 text-sm font-semibold text-accent-fg transition-transform hover:scale-[1.03]";
+const btnLight = "inline-flex h-14 shrink-0 items-center self-start rounded-full bg-white px-9 text-base font-semibold text-black transition-colors hover:bg-black hover:text-white group-hover:bg-black group-hover:text-white lg:self-auto";
+const btnAccent = "inline-flex h-14 items-center rounded-full bg-accent px-9 text-base font-semibold text-accent-fg transition-opacity hover:opacity-85";
 
 function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: boolean }) {
-  const space = first ? "" : "pt-24 sm:pt-28";
+  const space = first ? "" : "pt-20 sm:pt-28";
 
   switch (block.type) {
     case "hero": {
@@ -44,63 +46,51 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
       if ((d.style ?? "field") === "field" || !d.image) {
         return (
           <div className={first ? "" : space}>
-            <Hero title={d.title} subtitle={d.subtitle} products={d.products} firstCategory={null} cta={cta} />
+            <Hero title={d.title} subtitle={d.subtitle} products={d.products} cta={cta} as={Title} />
           </div>
         );
       }
       if (d.style === "image") {
         return (
-          <section className={`relative isolate flex min-h-[min(86svh,56rem)] items-end overflow-hidden text-white ${first ? "" : "mt-24 sm:mt-28"}`}>
-            <Image src={mediaUrl(d.image.path)} alt={d.image.alt} fill priority={first} sizes="100vw" className="-z-10 object-cover" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-black/5" />
-            <Container className="pb-16 pt-40 sm:pb-24">
-              <Title className="max-w-4xl font-display text-[clamp(3rem,8vw,7.5rem)]">{d.title}</Title>
-              {d.subtitle && <p className="mt-5 max-w-xl text-lg text-white/85 sm:text-xl">{d.subtitle}</p>}
-              {cta && (
-                <CmsLink href={cta.href} className={`${btnLight} mt-9`}>
-                  {cta.label}
-                </CmsLink>
-              )}
-            </Container>
-          </section>
+          <div className={first ? "" : space}>
+            <PhotoHero title={d.title} subtitle={d.subtitle} image={d.image} cta={cta} first={first} as={Title} />
+          </div>
         );
       }
       return (
-        <Container className={`grid items-center gap-10 lg:grid-cols-2 ${first ? "py-12 lg:py-16" : space}`}>
-          <div>
-            <Title className="font-display text-[clamp(2.8rem,7vw,6.5rem)]">{d.title}</Title>
-            {d.subtitle && <p className="mt-5 max-w-xl text-lg text-muted">{d.subtitle}</p>}
+        <section className={`grid lg:grid-cols-2 ${first ? "" : "mt-20 sm:mt-28"}`}>
+          <div className="flex flex-col justify-center px-4 py-14 sm:px-6 lg:px-10 lg:py-20 2xl:pl-[max(2.5rem,calc((100vw-92rem)/2+2.5rem))]">
+            <Title className="font-display title-1">{d.title}</Title>
+            {d.subtitle && <p className="mt-5 max-w-lg text-lg text-muted sm:text-xl">{d.subtitle}</p>}
             {cta && (
-              <CmsLink href={cta.href} className={`${btnAccent} mt-9`}>
+              <CmsLink href={cta.href} className={`${btnAccent} mt-9 self-start`}>
                 {cta.label}
               </CmsLink>
             )}
           </div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] bg-subtle sm:aspect-[5/4] lg:aspect-[4/5]">
-            <Image src={mediaUrl(d.image.path)} alt={d.image.alt} fill priority={first} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+          <div className="relative aspect-[4/5] overflow-hidden bg-subtle sm:aspect-[5/4] lg:aspect-auto lg:min-h-[min(calc(100svh-7rem),56rem)]">
+            <Image src={mediaUrl(d.image.path)} alt={d.image.alt} fill priority={first} sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
           </div>
-        </Container>
+        </section>
       );
     }
 
     case "banner": {
       const d = block.data;
       const inner = (
-        <div className="group relative isolate flex min-h-[22rem] items-end overflow-hidden rounded-[var(--radius)] p-8 text-white sm:min-h-[28rem] sm:p-12">
-          <Image src={mediaUrl(d.image.path)} alt={d.image.alt} fill sizes="(min-width: 1280px) 1216px, 100vw" className="-z-10 object-cover transition-transform duration-[1.4s] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
-          {(d.title || d.text) && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />}
-          <div className="max-w-2xl">
-            {d.title && <h2 className="font-display text-5xl sm:text-7xl">{d.title}</h2>}
-            {d.text && <p className="mt-4 text-lg text-white/85">{d.text}</p>}
-            {d.button_label && d.link && <span className={`${btnLight} mt-7`}>{d.button_label}</span>}
-          </div>
+        <div className="relative isolate flex min-h-[32rem] items-end overflow-hidden bg-ink text-white lg:min-h-[min(86svh,54rem)]">
+          <Image src={mediaUrl(d.image.path)} alt={d.image.alt} fill sizes="(max-aspect-ratio: 1/1) 70vh, 100vw" className="drift -z-20 object-cover" />
+          {(d.title || d.text) && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 via-50% to-transparent" />}
+          <Container className="flex flex-col gap-6 py-10 sm:py-14 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              {d.title && <h2 className="max-w-[18ch] font-display title-1">{d.title}</h2>}
+              {d.text && <p className="mt-4 max-w-lg text-lg leading-snug">{d.text}</p>}
+            </div>
+            {d.button_label && d.link && <span className={btnLight}>{d.button_label}</span>}
+          </Container>
         </div>
       );
-      return (
-        <Container className={space}>
-          <div data-reveal>{d.link ? <CmsLink href={d.link} className="block">{inner}</CmsLink> : inner}</div>
-        </Container>
-      );
+      return <div className={space}>{d.link ? <CmsLink href={d.link} className="group block">{inner}</CmsLink> : inner}</div>;
     }
 
     case "image_text": {
@@ -113,7 +103,7 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
             </div>
           )}
           <div data-reveal className={d.image ? "" : "md:col-span-2 max-w-3xl"}>
-            {d.title && <h2 className="font-display text-5xl sm:text-6xl">{d.title}</h2>}
+            {d.title && <h2 className="font-display title-2">{d.title}</h2>}
             {d.html && <div className="prose-flux mt-6 text-lg leading-relaxed text-muted" dangerouslySetInnerHTML={{ __html: d.html }} />}
             {d.button_label && d.link && (
               <CmsLink href={d.link} className={`${btnAccent} mt-8`}>
@@ -130,7 +120,7 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
       return (
         <Container className={space}>
           <div className="mx-auto max-w-3xl">
-            {d.title && <h2 className="mb-6 font-display text-5xl sm:text-6xl">{d.title}</h2>}
+            {d.title && <h2 className="mb-6 font-display title-2">{d.title}</h2>}
             {/* HTML generado por Laravel desde Markdown: el HTML escrito a mano llega escapado */}
             <div className="prose-flux text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: d.html }} />
           </div>
@@ -149,13 +139,22 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
           ) : (
             <Carousel label={title}>
               {d.products.map((p) => (
-                <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]">
+                <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23%]">
                   <ProductCard product={p} sizes="(min-width: 1280px) 23vw, (min-width: 768px) 31vw, 72vw" />
                 </li>
               ))}
             </Carousel>
           )}
         </Container>
+      );
+    }
+
+    case "look": {
+      const d = block.data;
+      return (
+        <div className={space}>
+          <LookSection title={d.title} text={d.text} image={d.image} products={d.products} side={d.image_side ?? "left"} />
+        </div>
       );
     }
 
@@ -173,9 +172,9 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
       return (
         <section className={space}>
           <Container>
-            <p data-reveal className="label mb-6 text-center">
+            <h2 data-reveal className="mb-6 text-center font-medium text-muted">
               {d.title ?? "Nuestras marcas"}
-            </p>
+            </h2>
           </Container>
           {withLogos.length >= 4 && withLogos.length === d.brands.length ? (
             <Container>
@@ -210,7 +209,7 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
           <section className="relative isolate overflow-hidden bg-ink py-20 text-ink-fg sm:py-24">
             <Container className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
               <div data-reveal>
-                <h2 className="font-display text-6xl sm:text-8xl">{d.title}</h2>
+                <h2 className="font-display title-1">{d.title}</h2>
                 {d.text && <p className="mt-5 max-w-xl text-lg text-ink-muted">{d.text}</p>}
                 {d.button_label && d.link && (
                   <CmsLink href={d.link} className={`${btnLight} mt-8`}>
@@ -256,7 +255,7 @@ function Block({ block, first, h1 }: { block: CmsBlock; first: boolean; h1: bool
       return (
         <Container className={space}>
           <div className="mx-auto max-w-3xl">
-            <h2 className="mb-8 font-display text-5xl sm:text-6xl">{d.title ?? "Preguntas frecuentes"}</h2>
+            <h2 className="mb-8 font-display title-2">{d.title ?? "Preguntas frecuentes"}</h2>
             <div className="divide-y divide-border border-y border-border">
               {d.items.map((q, i) => (
                 <details key={i} className="group py-5">

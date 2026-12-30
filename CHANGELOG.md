@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Rediseño visual de la tienda
+
+- **Tema nuevo por defecto, "Estudio":** blanco, negro y fotos grandes, títulos anchos (tipografía Mona Sans, alojada en el servidor) y rojo ladrillo solo para ofertas. Las tiendas que seguían con Lapislázuli sin ajustes pasan a Estudio al ejecutar `db:seed`; Lapislázuli sigue disponible en *Contenido → Temas*.
+- **Portada:** foto a pantalla completa con el encabezado transparente encima, mosaico de categorías que siempre calza, banners a todo el ancho con movimiento al bajar. En el celular, las categorías se deslizan de lado.
+- **Bloque nuevo "Compra el ambiente"** en el constructor de páginas: foto de un espacio con los productos que aparecen en ella.
+- **Ficha de producto:** galería grande, colores con foto en vez de círculos, solo las fotos del color elegido (si están asociadas a una variante) y foto ampliada a pantalla completa. Si la talla por defecto está agotada, parte en la primera con stock.
+- **Catálogo y categorías:** encabezado con foto a todo el ancho y tarjetas más limpias.
+- **Catálogo de demostración con fotografías reales** (`flux:demo`): 24 productos de muebles, iluminación, decoración y calzado, y una portada de ejemplo editable. Fotos con licencia CC BY 4.0 (`backend/database/demo/LICENCIA-IMAGENES.md`). Reemplaza los dibujos generados por código (`infra/demo-art`).
+
 ### Preparación comercial (Fase 15)
 
 - **Instalador guiado** `infra/scripts/instalar.sh`: revisa el servidor (Docker, disco, memoria, puertos), pregunta el nombre de la tienda, los dominios, el primer usuario y el correo SMTP, crea `.env` y `backend/.env` con claves al azar, construye, despliega, carga los datos base y deja anotados los pasos que faltan (Caddyfile y cron con los dominios del cliente). También funciona sin preguntas (`--si`) y se niega a instalar encima de una tienda existente. GitHub Actions instala con él en cada cambio del código.

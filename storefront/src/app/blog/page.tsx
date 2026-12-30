@@ -30,7 +30,7 @@ export default async function BlogPage({ searchParams }: Props) {
 
   return (
     <Container className="py-12">
-      <h1 className="font-display text-6xl sm:text-7xl">{blog.category ? blog.category.name : "Blog"}</h1>
+      <h1 className="font-display title-1">{blog.category ? blog.category.name : "Blog"}</h1>
       {blog.categories.length > 0 && (
         <nav aria-label="Categorías del blog" className="mt-8 flex flex-wrap gap-2">
           <Link href="/blog" className={chip(!blog.category)}>

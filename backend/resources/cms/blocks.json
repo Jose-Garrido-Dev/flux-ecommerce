@@ -65,6 +65,18 @@
         "link": { "type": "link", "label": "Enlace \"ver todo\"" }
       }
     },
+    "look": {
+      "label": "Compra el ambiente",
+      "description": "Foto grande de un ambiente con los productos que aparecen en ella al lado.",
+      "icon": "heroicon-o-camera",
+      "fields": {
+        "image": { "type": "media", "label": "Foto del ambiente", "required": true },
+        "title": { "type": "text", "label": "Título", "required": true, "max": 120 },
+        "text": { "type": "textarea", "label": "Texto", "max": 300 },
+        "product_ids": { "type": "products", "label": "Productos de la foto", "required": true, "max_items": 4 },
+        "image_side": { "type": "select", "label": "Foto a la", "options": { "left": "Izquierda", "right": "Derecha" }, "default": "left" }
+      }
+    },
     "categories": {
       "label": "Categorías",
       "description": "Mosaico de categorías con imagen. Vacío = las marcadas para la portada.",

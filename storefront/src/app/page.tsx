@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { ProductCard, ProductGrid } from "@/components/catalog/ProductCard";
 import { Carousel } from "@/components/motion/Carousel";
 import { Hero } from "@/components/home/Hero";
+import { PhotoHero } from "@/components/home/PhotoHero";
 import { CategoryBento } from "@/components/home/CategoryBento";
 import { SaleSection } from "@/components/home/SaleSection";
 import { SectionHeading } from "@/components/home/SectionHeading";
@@ -35,7 +36,7 @@ export default async function Home() {
     return (
       <Container className="py-32">
         <section role="status" className="max-w-xl">
-          <h1 className="font-display text-5xl">Tienda en mantenimiento</h1>
+          <h1 className="font-display title-2">Tienda en mantenimiento</h1>
           <p className="mt-4 text-muted">No pudimos conectar con el servidor de la tienda. Intenta nuevamente en unos minutos.</p>
         </section>
       </Container>
@@ -47,39 +48,37 @@ export default async function Home() {
   }
 
   const empty = !home || (home.featured.length === 0 && home.newest.length === 0);
-  const heroProducts = home ? [...home.featured, ...home.newest] : [];
+  // Sin portada armada en el panel, la foto de la primera categoría que tenga una hace de portada
+  const lead = home?.categories.find((c) => c.image);
+  const title = store.tagline ?? store.name;
 
   return (
     <>
-      <Hero
-        title={store.tagline ?? store.name}
-        products={heroProducts}
-        firstCategory={home?.categories[0] ?? null}
-      />
+      {lead?.image ? (
+        <PhotoHero title={title} image={lead.image} cta={{ label: "Ver catálogo", href: "/catalogo" }} />
+      ) : (
+        <Hero title={title} products={home ? [...home.featured, ...home.newest] : []} />
+      )}
 
       {empty ? (
         <Container className="py-24">
           <p className="text-lg text-muted">Estamos preparando el catálogo. Vuelve pronto.</p>
         </Container>
       ) : (
-        <>
+        <div className="space-y-20 pt-20 sm:space-y-28 sm:pt-28">
           {home!.categories.length > 0 && (
-            <Marquee items={home!.categories.map((c) => ({ label: c.name, href: `/categoria/${c.slug}` }))} />
-          )}
-
-          {home!.categories.length > 0 && (
-            <Container className="pt-24">
+            <Container>
               <SectionHeading title="Categorías" href="/catalogo" />
               <CategoryBento categories={home!.categories} />
             </Container>
           )}
 
           {home!.featured.length > 0 && (
-            <Container className="pt-28">
-              <SectionHeading title="Destacados" />
+            <Container>
+              <SectionHeading title="Los más elegidos" href="/catalogo" />
               <Carousel label="Productos destacados">
                 {home!.featured.map((p) => (
-                  <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]">
+                  <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23%]">
                     <ProductCard product={p} sizes="(min-width: 1280px) 23vw, (min-width: 768px) 31vw, 72vw" />
                   </li>
                 ))}
@@ -87,28 +86,22 @@ export default async function Home() {
             </Container>
           )}
 
-          {home!.on_sale.length > 0 && (
-            <div className="pt-28">
-              <SaleSection products={home!.on_sale} />
-            </div>
-          )}
+          {home!.on_sale.length > 0 && <SaleSection products={home!.on_sale} />}
 
           {home!.newest.length > 0 && (
-            <Container className="pt-28">
+            <Container>
               <SectionHeading title="Recién llegados" href="/catalogo?sort=newest" />
               <ProductGrid products={home!.newest} />
             </Container>
           )}
 
           {home!.brands.length > 0 && (
-            <section className="pt-28">
-              <Container>
-                <p data-reveal className="label mb-6 text-center">Nuestras marcas</p>
-              </Container>
+            <section>
+              <h2 className="mb-6 text-center font-medium text-muted">Nuestras marcas</h2>
               <Marquee items={home!.brands.map((b) => ({ label: b.name, href: `/marca/${b.slug}` }))} />
             </section>
           )}
-        </>
+        </div>
       )}
     </>
   );

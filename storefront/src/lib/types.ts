@@ -31,7 +31,7 @@ export type PublicTheme = {
   code: string;
   light: Record<string, string>;
   dark: Record<string, string>;
-  font_display: "brand" | "serif" | "system";
+  font_display: "wide" | "brand" | "serif" | "system";
   radius_sm: number;
   radius: number;
   uppercase_headings: boolean;
@@ -146,6 +146,7 @@ export type CmsBlock =
   | { id: string; type: "image_text"; data: Cta & { title: string | null; html: string; link: string | null; image_side: "left" | "right" | null; image: Image | null } }
   | { id: string; type: "rich_text"; data: { title: string | null; html: string } }
   | { id: string; type: "products"; data: { title: string | null; layout: "carousel" | "grid" | null; link_label: string | null; link: string | null; products: ProductCard[] } }
+  | { id: string; type: "look"; data: { title: string; text: string | null; image_side: "left" | "right" | null; image: Image; products: ProductCard[] } }
   | { id: string; type: "categories"; data: { title: string | null; categories: HomeData["categories"] } }
   | { id: string; type: "brands"; data: { title: string | null; brands: { name: string; slug: string; logo: Image | null }[] } }
   | { id: string; type: "marquee"; data: { items: { text: string; link?: string | null }[] } }

@@ -30,40 +30,48 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const list = await listProducts(toApiQuery(query, { category: slug }));
 
+  const crumbs = [
+    { name: "Inicio", href: "/" },
+    ...category.breadcrumbs.slice(0, -1).map((c) => ({ name: c.name, href: `/categoria/${c.slug}` })),
+    { name: category.name },
+  ];
+  const heading = (
+    <>
+      <h1 className="font-display title-1">{category.name}</h1>
+      {category.description && <p className="mt-3 max-w-xl text-lg leading-snug">{category.description}</p>}
+      {category.children.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {category.children.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/categoria/${c.slug}`} className="inline-block rounded-full border border-current px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-70">
+                {c.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+
   return (
-    <Container className="py-10">
-      <Breadcrumbs
-        items={[
-          { name: "Inicio", href: "/" },
-          ...category.breadcrumbs.slice(0, -1).map((c) => ({ name: c.name, href: `/categoria/${c.slug}` })),
-          { name: category.name },
-        ]}
-      />
-      <header className="relative mb-12 mt-5 overflow-hidden rounded-[var(--radius)] bg-ink text-ink-fg">
-        {category.image && (
-          <Image src={mediaUrl(category.image.path)} alt="" fill priority sizes="100vw" className="object-cover opacity-60" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
-        <div className="relative px-6 py-14 sm:px-12 sm:py-20">
-          <h1 className="font-display text-6xl sm:text-8xl">{category.name}</h1>
-          {category.description && <p className="mt-4 max-w-xl text-ink-fg/80">{category.description}</p>}
-          {category.children.length > 0 && (
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {category.children.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/categoria/${c.slug}`}
-                    className="inline-block rounded-full border border-white/30 bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors hover:bg-white hover:text-black"
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+    <>
+      {category.image ? (
+        <header data-hero-overlay className="relative isolate flex min-h-[24rem] items-end overflow-hidden bg-ink text-white lg:min-h-[min(62svh,38rem)]">
+          <div className="settle absolute inset-0 -z-20">
+            <Image src={mediaUrl(category.image.path)} alt="" fill priority sizes="100vw" className="object-cover" />
+          </div>
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/20 to-black/55" />
+          <Container className="pb-8 pt-28 sm:pb-12">{heading}</Container>
+        </header>
+      ) : (
+        <Container className="pt-10">{heading}</Container>
+      )}
+      <Container className="py-6 sm:py-8">
+        <Breadcrumbs items={crumbs} />
+        <div className="mt-6 sm:mt-8">
+          <CatalogView list={list} pathname={`/categoria/${slug}`} params={query} />
         </div>
-      </header>
-      <CatalogView list={list} pathname={`/categoria/${slug}`} params={query} />
-    </Container>
+      </Container>
+    </>
   );
 }

@@ -27,11 +27,34 @@ class ThemesAndMenusTest extends TestCase
 
     public function test_the_six_themes_plus_the_default_exist_and_all_are_readable(): void
     {
-        $this->assertEqualsCanonicalizing(['lapislazuli', 'minimalista', 'fashion', 'streetwear', 'tecnologia', 'lujo', 'hogar'], Theme::query()->pluck('code')->all());
+        $this->assertEqualsCanonicalizing(['estudio', 'lapislazuli', 'minimalista', 'fashion', 'streetwear', 'tecnologia', 'lujo', 'hogar'], Theme::query()->pluck('code')->all());
         foreach (ThemePresets::all() as $code => $preset) {
             $this->assertSame([], ThemePresets::contrastProblems($preset['tokens']), "El tema $code no cumple el contraste mínimo");
         }
-        $this->assertSame('lapislazuli', $this->getJson(self::API.'/store')->json('data.theme.code'));
+        $this->assertSame('estudio', $this->getJson(self::API.'/store')->json('data.theme.code'));
+    }
+
+    public function test_stores_on_the_old_default_theme_move_to_estudio_only_once(): void
+    {
+        $service = app(ThemeService::class);
+        $lapis = Theme::query()->where('code', 'lapislazuli')->firstOrFail();
+
+        // Tienda anterior a Estudio, con el tema por defecto de antes y sin ajustes: pasa a Estudio
+        $service->activate($lapis);
+        Theme::query()->where('code', 'estudio')->delete();
+        $service->syncPresets();
+        $this->assertSame('estudio', Theme::active()->code);
+
+        // Si después vuelve a elegir Lapislázuli, se respeta
+        $service->activate($lapis);
+        $service->syncPresets();
+        $this->assertSame('lapislazuli', Theme::active()->code);
+
+        // Y si tenía colores propios, no se cambia
+        $lapis->update(['overrides' => ['accent' => '#1f3fd0']]);
+        Theme::query()->where('code', 'estudio')->delete();
+        $service->syncPresets();
+        $this->assertSame('lapislazuli', Theme::active()->code);
     }
 
     public function test_activating_a_theme_changes_the_store_and_only_one_is_active(): void

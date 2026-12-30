@@ -12,20 +12,25 @@ class ThemeService
 {
     public const OVERRIDABLE = ['accent', 'accent-fg', 'field', 'field-fg', 'dark.accent', 'dark.accent-fg'];
 
-    /** Crea o actualiza los temas incluidos sin tocar los ajustes de cada tienda. Activa Lapislázuli si no hay ninguno. */
+    /** Crea o actualiza los temas incluidos sin tocar los ajustes de cada tienda. Activa Estudio si no hay ninguno, o si la tienda seguía con el tema por defecto anterior sin ajustes. */
     public function syncPresets(): void
     {
+        $estudioIsNew = ! Theme::query()->where('code', 'estudio')->exists();
         foreach (ThemePresets::all() as $code => $preset) {
             Theme::query()->updateOrCreate(['code' => $code], ['name' => $preset['name'], 'description' => $preset['description'], 'tokens' => $preset['tokens']]);
         }
         if (! Theme::query()->where('is_active', true)->exists()) {
-            Theme::query()->where('code', 'lapislazuli')->update(['is_active' => true]);
+            Theme::query()->where('code', 'estudio')->update(['is_active' => true]);
+        } elseif ($estudioIsNew && ($active = Theme::active())->code === 'lapislazuli' && ! $active->overrides) {
+            // Solo la primera vez que llega Estudio: después se respeta el tema que elija la tienda
+            $this->activate(Theme::query()->where('code', 'estudio')->sole());
         }
     }
 
     public function activate(Theme $theme): void
     {
         DB::transaction(function () use ($theme) {
+            $theme->refresh(); // Con una copia desactualizada, Eloquent no guardaría el cambio
             Theme::query()->where('is_active', true)->whereKeyNot($theme->id)->update(['is_active' => false]);
             $theme->update(['is_active' => true]);
         });

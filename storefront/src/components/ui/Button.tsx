@@ -3,10 +3,10 @@ import Link from "next/link";
 type Variant = "primary" | "secondary" | "ghost";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-pill)] px-6 py-3 text-sm font-medium transition-colors duration-[var(--motion-fast)] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-pill)] px-6 py-3 text-sm font-semibold transition duration-[var(--motion-fast)] disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-fg text-bg hover:bg-accent hover:text-accent-fg",
+  primary: "bg-accent text-accent-fg hover:opacity-85",
   secondary: "border border-fg/80 text-fg hover:bg-fg hover:text-bg",
   ghost: "text-fg underline-offset-4 hover:underline px-0 py-1",
 };

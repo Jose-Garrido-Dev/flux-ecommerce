@@ -10,6 +10,9 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Media;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Content\Jobs\RevalidateStorefront;
+use App\Domain\Content\Models\Page;
+use App\Domain\Content\Services\PageService;
 use App\Domain\Inventory\Models\InventoryLevel;
 use App\Domain\Pricing\Models\TaxClass;
 use Illuminate\Console\Command;
@@ -30,11 +33,7 @@ class DemoCatalogCommand extends Command
 
     protected $description = 'Crea (o elimina) un catálogo de demostración. Solo desarrollo.';
 
-    // Debe coincidir con infra/demo-art/generate.js
-    private const PALETTE = [
-        'negro' => ['Negro', '#26262a'], 'blanco' => ['Blanco', '#eeece6'], 'arena' => ['Arena', '#cdb48f'],
-        'oliva' => ['Oliva', '#6e7447'], 'azul' => ['Azul marino', '#283a5c'], 'terracota' => ['Terracota', '#b2593a'],
-    ];
+    private const HOME_TITLE = 'Portada de demostración';
 
     public function handle(): int
     {
@@ -46,6 +45,7 @@ class DemoCatalogCommand extends Command
 
         if ($this->option('remove')) {
             $this->remove();
+            RevalidateStorefront::dispatch(['catalog', 'home', 'pages']);
             $this->info('Catálogo de demostración eliminado.');
 
             return self::SUCCESS;
@@ -59,14 +59,17 @@ class DemoCatalogCommand extends Command
 
         mt_srand(2026);
         DB::transaction(fn () => $this->create());
+        RevalidateStorefront::dispatch(['catalog', 'home', 'pages']);
         $this->info('Catálogo de demostración creado: '.Product::query()->where('slug', 'like', 'demo-%')->count().' productos.');
         $this->line('Para quitarlo: php artisan flux:demo --remove');
 
         return self::SUCCESS;
     }
 
+    /** Datos en database/demo/catalogo.json; las fotos ya preparadas, en database/demo/images. */
     private function create(): void
     {
+        $data = json_decode((string) file_get_contents(database_path('demo/catalogo.json')), true, flags: JSON_THROW_ON_ERROR);
         $tax = TaxClass::query()->where('is_default', true)->first();
 
         $color = Attribute::query()->firstOrCreate(['code' => 'color'], [
@@ -83,140 +86,198 @@ class DemoCatalogCommand extends Command
         ]);
 
         $colors = [];
-        $pos = 0;
-        foreach (self::PALETTE as $value => [$label, $hex]) {
+        foreach ($data['colores'] as $value => [$label, $hex]) {
             $colors[$value] = AttributeValue::query()->firstOrCreate(
                 ['attribute_id' => $color->id, 'value' => $value],
-                ['label' => $label, 'color_hex' => $hex, 'position' => $pos++],
+                ['label' => $label, 'color_hex' => $hex, 'position' => count($colors)],
             );
         }
         $sizes = [];
-        foreach (['s', 'm', 'l', 'xl'] as $i => $value) {
+        foreach (collect($data['productos'])->pluck('tallas')->flatten()->filter()->unique()->sort() as $value) {
             $sizes[$value] = AttributeValue::query()->firstOrCreate(
-                ['attribute_id' => $size->id, 'value' => $value],
-                ['label' => Str::upper($value), 'position' => $i],
+                ['attribute_id' => $size->id, 'value' => (string) $value],
+                ['label' => (string) $value, 'position' => $value],
             );
         }
         $materials = [];
-        foreach (['algodon' => 'Algodón orgánico', 'lino' => 'Lino', 'lana' => 'Lana merino', 'ceramica' => 'Cerámica', 'cuero' => 'Cuero vegetal'] as $i => $label) {
-            $materials[$i] = AttributeValue::query()->firstOrCreate(
-                ['attribute_id' => $material->id, 'value' => $i],
+        foreach ($data['materiales'] as $value => $label) {
+            $materials[$value] = AttributeValue::query()->firstOrCreate(
+                ['attribute_id' => $material->id, 'value' => $value],
                 ['label' => $label],
             );
         }
 
-        $brands = collect(['Austral' => true, 'Cordillera Studio' => true, 'Bruma' => true, 'Litoral' => false])
-            ->map(fn ($home, $name) => Brand::query()->create([
-                'name' => $name, 'slug' => 'demo-'.Str::slug($name), 'show_on_home' => $home,
-                'description' => 'Marca de demostración.',
-            ]))->values();
+        $brands = collect($data['marcas'])->map(fn ($home, $name) => Brand::query()->create([
+            'name' => $name, 'slug' => 'demo-'.Str::slug($name), 'show_on_home' => $home,
+            'description' => 'Marca de demostración.',
+        ]))->values();
 
-        $tree = [
-            'Ropa' => ['Poleras', 'Polerones', 'Pantalones'],
-            'Accesorios' => ['Bolsos', 'Gorros'],
-            'Hogar' => ['Tazas', 'Textiles'],
-        ];
-        $leaf = [];
-        $p = 0;
-        foreach ($tree as $parentName => $children) {
-            $parent = Category::query()->create([
-                'name' => $parentName, 'slug' => 'demo-'.Str::slug($parentName),
-                'position' => $p++, 'on_home' => true,
-                'description' => "Selección de $parentName de demostración.",
-                'image_media_id' => $this->image('cat-'.Str::slug($parentName))->id,
+        $categories = [];
+        foreach ($data['categorias'] as $p => $c) {
+            $parent = $categories[$c['nombre']] = Category::query()->create([
+                'name' => $c['nombre'], 'slug' => 'demo-'.Str::slug($c['nombre']),
+                'position' => $p, 'on_home' => true, 'description' => $c['texto'],
+                'image_media_id' => $this->image('cat-'.Str::slug($c['nombre']), $c['nombre'])->id,
             ]);
-            foreach ($children as $i => $childName) {
-                $leaf[$childName] = Category::query()->create([
-                    'name' => $childName, 'slug' => 'demo-'.Str::slug($childName),
-                    'parent_id' => $parent->id, 'position' => $i,
+            foreach ($c['hijas'] ?? [] as $i => $child) {
+                $categories[$child] = Category::query()->create([
+                    'name' => $child, 'slug' => 'demo-'.Str::slug($child), 'parent_id' => $parent->id, 'position' => $i,
                 ]);
             }
         }
 
-        $catalog = [
-            ['Polera Esencial', 'Poleras', 12990, 'algodon', ['negro', 'blanco', 'arena'], true],
-            ['Polera Cuello Redondo Pesada', 'Poleras', 16990, 'algodon', ['blanco', 'oliva'], true],
-            ['Polera Manga Larga Rib', 'Poleras', 18990, 'algodon', ['negro', 'terracota'], true],
-            ['Polera Lino Verano', 'Poleras', 24990, 'lino', ['arena', 'blanco'], true],
-            ['Polerón Canguro', 'Polerones', 34990, 'algodon', ['negro', 'oliva', 'azul'], true],
-            ['Polerón Cierre Completo', 'Polerones', 39990, 'algodon', ['arena', 'azul'], true],
-            ['Sweater Merino Liviano', 'Polerones', 54990, 'lana', ['arena', 'negro'], true],
-            ['Pantalón Chino Recto', 'Pantalones', 32990, 'algodon', ['arena', 'oliva', 'azul'], true],
-            ['Pantalón Lino Cordón', 'Pantalones', 36990, 'lino', ['blanco', 'arena'], true],
-            ['Jogger Felpa', 'Pantalones', 27990, 'algodon', ['negro', 'oliva'], true],
-            ['Bolso Tote Lona', 'Bolsos', 19990, 'algodon', ['arena', 'negro'], false],
-            ['Mochila Urbana', 'Bolsos', 44990, 'cuero', ['negro', 'terracota'], false],
-            ['Riñonera Compacta', 'Bolsos', 17990, 'cuero', ['negro', 'oliva'], false],
-            ['Gorro Lana Doblado', 'Gorros', 14990, 'lana', ['negro', 'terracota', 'oliva', 'arena'], false],
-            ['Jockey Seis Paneles', 'Gorros', 15990, 'algodon', ['azul', 'arena'], false],
-            ['Taza Esmaltada 350 ml', 'Tazas', 8990, 'ceramica', ['blanco', 'terracota', 'oliva'], false],
-            ['Set de 2 Tazas Espresso', 'Tazas', 11990, 'ceramica', ['negro'], false],
-            ['Cojín Lino Lavado', 'Textiles', 22990, 'lino', ['arena', 'terracota', 'oliva'], false],
-            ['Manta Tejida', 'Textiles', 49990, 'lana', ['arena'], false],
-            ['Individuales Lino (4)', 'Textiles', 19990, 'lino', ['blanco', 'arena'], false],
-        ];
-
-        foreach ($catalog as $i => [$name, $cat, $price, $mat, $productColors, $hasSizes]) {
-            $slug = 'demo-'.Str::slug($name);
-            $product = Product::query()->create([
-                'name' => $name,
-                'slug' => $slug,
-                'short_description' => "$name de demostración: diseño simple, materiales nobles y terminaciones cuidadas.",
-                'description' => "<p>$name pensado para el uso diario.</p><ul><li>Material: {$materials[$mat]->label}</li><li>Hecho para durar</li><li>Producto de demostración</li></ul>",
-                'brand_id' => $brands[$i % $brands->count()]->id,
-                'primary_category_id' => $leaf[$cat]->id,
-                'tax_class_id' => $tax?->id,
-                'status' => ProductStatus::Active,
-                'featured' => $i % 3 === 0,
-                'has_variants' => count($productColors) > 1 || $hasSizes,
-                'published_at' => now()->subDays(40 - $i),
+        $products = [];
+        foreach ($data['productos'] as $i => $p) {
+            $products[$p['nombre']] = $this->createProduct($i, $p, [
+                'brand' => $brands[$i % $brands->count()], 'category' => $categories[$p['categoria']], 'tax' => $tax,
+                'color' => $color, 'colors' => $colors, 'size' => $size, 'sizes' => $sizes,
+                'material' => $material, 'materials' => $materials,
             ]);
-            $product->categories()->attach($leaf[$cat]->id);
-            $product->attributeValues()->create(['attribute_id' => $material->id, 'attribute_value_id' => $materials[$mat]->id]);
+        }
 
-            $vpos = 0;
-            foreach ($productColors as $ci => $colorKey) {
-                $front = $this->image("$slug-$colorKey-a", $name);
-                $back = $this->image("$slug-$colorKey-b", $name);
-                $product->media()->attach($front->id, ['position' => $ci * 2, 'is_primary' => $ci === 0]);
-                $product->media()->attach($back->id, ['position' => $ci * 2 + 1, 'is_primary' => false]);
+        $this->createHome($products);
+    }
 
-                foreach ($hasSizes ? ['s', 'm', 'l', 'xl'] : [null] as $sizeKey) {
-                    $variant = ProductVariant::query()->create([
-                        'product_id' => $product->id,
-                        'sku' => Str::upper('DEMO-'.Str::substr(Str::slug($name, ''), 0, 10).'-'.$colorKey.($sizeKey ? "-$sizeKey" : '')),
-                        'is_default' => $vpos === 0,
-                        'position' => $vpos++,
-                        'weight_g' => 300 + mt_rand(0, 900),
-                        'image_media_id' => $front->id,
-                    ]);
-                    $variant->attributeValues()->attach($colors[$colorKey]->id, ['attribute_id' => $color->id]);
-                    if ($sizeKey) {
-                        $variant->attributeValues()->attach($sizes[$sizeKey]->id, ['attribute_id' => $size->id]);
-                    }
+    private function createProduct(int $i, array $p, array $ctx): Product
+    {
+        $name = $p['nombre'];
+        $slug = 'demo-'.Str::slug($name);
+        $materialValue = $ctx['materials'][$p['material']];
+        $sizes = $p['tallas'] ?? [null];
 
-                    $amount = $price + ($sizeKey === 'xl' ? 2000 : 0);
-                    $onSale = $i % 4 === 1;
-                    $variant->prices()->create([
-                        'currency' => 'CLP',
-                        'price_amount' => $amount,
-                        'sale_amount' => $onSale ? (int) (round($amount * 0.8 / 10) * 10) : null,
-                        'sale_ends_at' => $onSale ? now()->addDays(10) : null,
-                        'compare_at_amount' => $i % 7 === 2 ? $amount + 5000 : null,
-                    ]);
+        $product = Product::query()->create([
+            'name' => $name,
+            'slug' => $slug,
+            'short_description' => $p['texto'],
+            'description' => "<p>{$p['texto']}</p><ul><li>Material: {$materialValue->label}</li><li>Producto de demostración</li></ul>",
+            'brand_id' => $ctx['brand']->id,
+            'primary_category_id' => $ctx['category']->id,
+            'tax_class_id' => $ctx['tax']?->id,
+            'status' => ProductStatus::Active,
+            'featured' => $p['destacado'] ?? false,
+            'has_variants' => count($p['colores']) * count($sizes) > 1,
+            'published_at' => now()->subDays(crc32($slug) % 60)->subMinutes($i),
+        ]);
+        $product->categories()->attach($ctx['category']->id);
+        $product->attributeValues()->create(['attribute_id' => $ctx['material']->id, 'attribute_value_id' => $materialValue->id]);
 
-                    // Stock de demostración directo en la bodega principal (sin movimientos, para poder borrarlo):
-                    // algunas variantes agotadas y otras con pocas unidades, para ver cada estado en la tienda
-                    $stock = ($vpos * 7 + $i * 3) % 13;
-                    InventoryLevel::query()->where('variant_id', $variant->id)->update(['on_hand' => $stock < 2 ? 0 : $stock]);
+        $position = 0;
+        $variantPosition = 0;
+        foreach ($p['colores'] as $colorKey => $photos) {
+            $label = $colorKey === '' ? '' : ', '.Str::lower($ctx['colors'][$colorKey]->label);
+            $front = null;
+            $mediaIds = [];
+            foreach (array_keys($photos) as $n) {
+                $media = $this->image(implode('-', array_filter([$slug, $colorKey, $n + 1])), $name.$label);
+                $product->media()->attach($media->id, ['position' => $position, 'is_primary' => $position === 0]);
+                $position++;
+                $front ??= $media;
+                $mediaIds[] = $media->id;
+            }
+
+            foreach ($sizes as $sizeKey) {
+                $variant = ProductVariant::query()->create([
+                    'product_id' => $product->id,
+                    'sku' => Str::upper(implode('-', array_filter(['DEMO', sprintf('%02d', $i + 1), $colorKey, $sizeKey]))),
+                    'is_default' => $variantPosition === 0,
+                    'position' => $variantPosition++,
+                    'weight_g' => $sizeKey ? 900 : 5000 + mt_rand(0, 20) * 500,
+                    'image_media_id' => $front->id,
+                ]);
+                if ($colorKey !== '' && $sizeKey === $sizes[0]) {
+                    // Cada foto queda asociada a su color: la ficha muestra solo las del color elegido
+                    $product->media()->updateExistingPivot($mediaIds, ['variant_id' => $variant->id]);
                 }
+                if ($colorKey !== '') {
+                    $variant->attributeValues()->attach($ctx['colors'][$colorKey]->id, ['attribute_id' => $ctx['color']->id]);
+                }
+                if ($sizeKey) {
+                    $variant->attributeValues()->attach($ctx['sizes'][$sizeKey]->id, ['attribute_id' => $ctx['size']->id]);
+                }
+
+                $sale = isset($p['oferta']) ? (int) (floor($p['precio'] * (100 - $p['oferta']) / 100000) * 1000 + 990) : null;
+                $variant->prices()->create([
+                    'currency' => 'CLP',
+                    'price_amount' => $p['precio'],
+                    'sale_amount' => $sale,
+                    'sale_ends_at' => $sale ? now()->addDays(10) : null,
+                ]);
+
+                // Stock de demostración directo en la bodega principal (sin movimientos, para poder borrarlo):
+                // algunas variantes agotadas y otras con pocas unidades, para ver cada estado en la tienda
+                $stock = ($variantPosition * 7 + $i * 3) % 13;
+                InventoryLevel::query()->where('variant_id', $variant->id)->update(['on_hand' => $stock < 2 && $variantPosition > 1 ? 0 : $stock + 2]);
             }
         }
+
+        return $product;
+    }
+
+    /**
+     * Portada de ejemplo hecha con el constructor de páginas: se puede editar en Contenido → Páginas.
+     * Si la tienda ya tiene una portada propia, no se toca.
+     *
+     * @param  array<string, Product>  $products
+     */
+    private function createHome(array $products): void
+    {
+        if (Page::query()->where('type', 'home')->exists()) {
+            return;
+        }
+        $ids = fn (string ...$names) => array_map(fn ($n) => $products[$n]->id, $names);
+        $pages = app(PageService::class);
+        $page = $pages->create(['title' => self::HOME_TITLE, 'type' => 'home'], [
+            ['type' => 'hero', 'data' => [
+                'style' => 'image', 'title' => 'Tu casa, a tu manera', 'image' => $this->image('portada', 'Sofá de cuero coñac con luz de tarde')->id,
+                'subtitle' => 'Muebles, luz y detalles con carácter para los espacios que usas todos los días.',
+                'button_label' => 'Ver catálogo', 'button_link' => '/catalogo',
+            ]],
+            ['type' => 'categories', 'data' => ['title' => 'Encuentra tu espacio']],
+            ['type' => 'products', 'data' => ['title' => 'Los más elegidos', 'source' => 'featured', 'limit' => 10, 'layout' => 'carousel', 'link' => '/catalogo']],
+            ['type' => 'look', 'data' => [
+                'title' => 'Una noche en casa', 'image' => $this->image('ambiente-noche', 'Living de noche con sofá verde de terciopelo')->id,
+                'text' => 'Terciopelo, madera y luz cálida. Llévate la escena completa o elige tu pieza favorita.',
+                'product_ids' => $ids('Sofá Lastarria', 'Sillón Giratorio Coya', 'Lámpara Domo', 'Alfombra Horizonte'),
+            ]],
+            ['type' => 'products', 'data' => ['title' => 'En oferta por pocos días', 'source' => 'on_sale', 'limit' => 4, 'layout' => 'grid', 'link' => '/catalogo?on_sale=1', 'link_label' => 'Ver ofertas']],
+            ['type' => 'banner', 'data' => [
+                'title' => 'Rojo ladrillo, sin miedo', 'text' => 'El Sofá Bellavista convierte cualquier living en el lugar donde todos quieren quedarse.',
+                'image' => $this->image('ambiente-ladrillo', 'Sofá color ladrillo frente a un muro negro')->id,
+                'button_label' => 'Conocer el sofá', 'link' => '/producto/'.$products['Sofá Bellavista']->slug,
+            ]],
+            ['type' => 'products', 'data' => ['title' => 'Recién llegados', 'source' => 'newest', 'limit' => 8, 'layout' => 'grid', 'link' => '/catalogo?sort=newest']],
+            ['type' => 'look', 'data' => [
+                'title' => 'Café de la mañana', 'image' => $this->image('ambiente-nogal', 'Living luminoso con mesa de centro de nogal')->id,
+                'text' => 'Una mesa que se eleva, cojines tejidos y espacio para dejar la taza.', 'image_side' => 'right',
+                'product_ids' => $ids('Mesa de Centro Nogal', 'Cojín Telar', 'Macetero Pampa'),
+            ]],
+            ['type' => 'brands', 'data' => ['title' => 'Nuestras marcas']],
+        ]);
+        $pages->publish($page);
+    }
+
+    private function removeHome(): void
+    {
+        $page = Page::query()->where('type', 'home')->where('title', self::HOME_TITLE)->first();
+        if (! $page) {
+            return;
+        }
+        if ($page->versions()->count() > 1) {
+            // La editaron: se conserva el trabajo como borrador, sin mostrarla en la tienda
+            app(PageService::class)->unpublish($page);
+            $this->warn('La portada de demostración fue editada: quedó como borrador en Contenido → Páginas.');
+
+            return;
+        }
+        $page->update(['published_version_id' => null]);
+        $page->versions()->delete();
+        $page->delete();
     }
 
     private function remove(): void
     {
         DB::transaction(function () {
+            $this->removeHome();
             $products = Product::query()->where('slug', 'like', 'demo-%')->get();
             $products->each->delete();
 
@@ -232,19 +293,19 @@ class DemoCatalogCommand extends Command
 
     /**
      * Copia una imagen de demostración ya generada (database/demo/images, ver
-     * infra/demo-art/generate.js) al disco público. No descarga nada de internet.
+     * infra/demo-fotos/construir.py) al disco público. No descarga nada de internet.
      */
     private function image(string $name, ?string $alt = null): Media
     {
-        $source = database_path("demo/images/$name.jpg");
+        $source = database_path("demo/images/$name.webp");
         $bytes = file_get_contents($source);
         [$width, $height] = getimagesizefromstring($bytes);
 
-        $path = "demo/$name.jpg";
+        $path = "demo/$name.webp";
         Storage::disk('public')->put($path, $bytes);
 
         return Media::query()->create([
-            'disk' => 'public', 'path' => $path, 'mime' => 'image/jpeg', 'size' => strlen($bytes),
+            'disk' => 'public', 'path' => $path, 'mime' => 'image/webp', 'size' => strlen($bytes),
             'width' => $width, 'height' => $height, 'checksum' => hash('sha256', $bytes), 'alt' => $alt,
         ]);
     }

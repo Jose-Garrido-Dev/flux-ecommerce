@@ -10,7 +10,7 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
 
   return (
     <Container className="max-w-xl py-16">
-      <h1 className="mb-8 font-display text-5xl">Elige una nueva contraseña</h1>
+      <h1 className="mb-8 font-display title-2">Elige una nueva contraseña</h1>
       {token && email ? (
         <ResetForm token={token} email={email} />
       ) : (

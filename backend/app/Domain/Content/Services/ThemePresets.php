@@ -16,13 +16,21 @@ final class ThemePresets
 
     public const DARK_KEYS = ['bg', 'surface', 'subtle', 'fg', 'muted', 'accent', 'accent-fg', 'sale', 'ok', 'border', 'focus', 'ink', 'ink-2'];
 
-    public const FONTS = ['brand' => 'Bricolage (la de la tienda)', 'serif' => 'Serif clásica', 'system' => 'Del sistema (neutra)'];
+    public const FONTS = ['wide' => 'Mona Sans ancha (la de Estudio)', 'brand' => 'Mona Sans angosta y pesada', 'serif' => 'Serif clásica', 'system' => 'Del sistema (neutra)'];
 
     public static function all(): array
     {
         return [
+            'estudio' => [
+                'name' => 'Estudio', 'description' => 'El tema de Flux: blanco, negro y fotos grandes, con títulos anchos y ofertas en rojo ladrillo.',
+                'tokens' => self::tokens(
+                    ['bg' => '#ffffff', 'surface' => '#ffffff', 'subtle' => '#f1f1ef', 'fg' => '#161614', 'muted' => '#62625c', 'accent' => '#161614', 'accent-fg' => '#ffffff', 'sale' => '#b3341c', 'ok' => '#1c7a45', 'hot' => '#ff8661', 'border' => '#e2e2de', 'focus' => '#161614', 'field' => '#93301f', 'field-fg' => '#ffffff', 'field-muted' => '#f3d5cd', 'ink' => '#161614', 'ink-2' => '#23231f', 'ink-fg' => '#f6f6f3', 'ink-muted' => '#aeaea6'],
+                    ['bg' => '#121211', 'surface' => '#1a1a18', 'subtle' => '#232320', 'fg' => '#f4f4f1', 'muted' => '#a9a9a1', 'accent' => '#f4f4f1', 'accent-fg' => '#121211', 'sale' => '#ff8661', 'ok' => '#5fd394', 'border' => '#33332f', 'focus' => '#f4f4f1', 'ink' => '#0b0b0a', 'ink-2' => '#1c1c1a'],
+                    'wide', [6, 14], false,
+                ),
+            ],
             'lapislazuli' => [
-                'name' => 'Lapislázuli', 'description' => 'El tema original de Flux: azul lapislázuli, tipografía angosta y pesada.',
+                'name' => 'Lapislázuli', 'description' => 'Azul lapislázuli, tipografía angosta y pesada.',
                 'tokens' => self::tokens(
                     ['bg' => '#f4f5f1', 'surface' => '#ffffff', 'subtle' => '#e8eae4', 'fg' => '#0c1433', 'muted' => '#4f5672', 'accent' => '#1f3fd0', 'accent-fg' => '#ffffff', 'sale' => '#c2410c', 'ok' => '#15803d', 'hot' => '#ff8a4c', 'border' => '#d9dcd4', 'focus' => '#1f3fd0', 'field' => '#1f3fd0', 'field-fg' => '#ffffff', 'field-muted' => '#d3daf8', 'ink' => '#0c1433', 'ink-2' => '#172150', 'ink-fg' => '#f1f3fa', 'ink-muted' => '#aab2d0'],
                     ['bg' => '#080d22', 'surface' => '#0f1631', 'subtle' => '#161e3f', 'fg' => '#eef0f8', 'muted' => '#a3aac4', 'accent' => '#8ea2ff', 'accent-fg' => '#080d22', 'sale' => '#ff9a63', 'ok' => '#4ade80', 'border' => '#232c52', 'focus' => '#8ea2ff', 'ink' => '#050918', 'ink-2' => '#10183a'],

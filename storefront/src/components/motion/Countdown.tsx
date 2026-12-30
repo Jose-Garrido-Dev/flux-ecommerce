@@ -30,7 +30,7 @@ export function Countdown({ until, label = "Tiempo restante de la oferta" }: { u
     <div role="timer" aria-label={label} className="flex gap-3">
       {cells.map(([v, label]) => (
         <div key={label} className="min-w-16 rounded-[var(--radius-sm)] border border-white/10 bg-white/5 px-3 py-3 text-center backdrop-blur">
-          <span className="block font-display text-3xl tabular-nums" aria-hidden={label === "seg"}>
+          <span className="block font-display title-3 tabular-nums" aria-hidden={label === "seg"}>
             {now === null ? "--" : String(v).padStart(2, "0")}
           </span>
           <span className="text-sm font-semibold text-ink-muted">{label}</span>

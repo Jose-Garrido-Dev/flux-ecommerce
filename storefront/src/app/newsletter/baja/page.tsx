@@ -10,7 +10,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
   const { token } = await searchParams;
   return (
     <Container className="max-w-2xl py-20 text-center">
-      <h1 className="font-display text-5xl sm:text-6xl">Darse de baja</h1>
+      <h1 className="font-display title-2">Darse de baja</h1>
       {token && token.length <= 400 ? (
         <>
           <p className="mt-6 text-muted">Dejarás de recibir novedades y ofertas por correo. Los correos de tus pedidos (confirmación, despacho) se siguen enviando.</p>

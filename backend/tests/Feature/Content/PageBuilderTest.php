@@ -217,6 +217,25 @@ class PageBuilderTest extends TestCase
         $this->assertSame(['products', 'countdown', 'video'], array_column($this->getJson(self::API.'/home')->json('data.page.blocks'), 'type'));
     }
 
+    public function test_look_block_shows_the_photo_with_its_products(): void
+    {
+        $sofa = $this->product('Sofá Prueba', [['price' => 100000]]);
+        $page = $this->pages->create(['title' => 'Portada', 'type' => 'home'], [
+            ['type' => 'look', 'data' => ['title' => 'Noche en casa', 'image' => $this->media()->id, 'product_ids' => [$sofa->id]]],
+        ]);
+        $this->pages->publish($page);
+
+        $block = $this->getJson(self::API.'/home')->assertOk()->json('data.page.blocks.0');
+        $this->assertSame('look', $block['type']);
+        $this->assertSame('left', $block['data']['image_side']);
+        $this->assertSame('contenido/foto.jpg', $block['data']['image']['path']);
+        $this->assertSame(['Sofá Prueba'], array_column($block['data']['products'], 'name'));
+
+        // Sin productos visibles el bloque no se muestra
+        $sofa->update(['status' => 'draft']);
+        $this->assertSame([], $this->getJson(self::API.'/home')->json('data.page.blocks'));
+    }
+
     public function test_an_image_used_by_a_page_cannot_be_deleted_from_the_library(): void
     {
         $image = $this->media();

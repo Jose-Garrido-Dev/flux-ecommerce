@@ -154,7 +154,7 @@ jobs:
           PRODUCTOS_ESPERADOS="$(cat /tmp/productos.txt)" ./infra/ci/datos-restauracion.sh verificar
           # Catálogo e imágenes de vuelta
           curl -fsS 'http://127.0.0.1:8000/api/storefront/v1/catalog/products?per_page=1' | grep -q '"total":[1-9]'
-          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8000/storage/demo/demo-polera-esencial-negro-a.jpg | grep -q "200 image/jpeg"
+          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8000/storage/demo/demo-silla-olmue-bosque-1.webp | grep -q "200 image/webp"
           curl -fsS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/admin/login | grep -q 200
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000 -o /dev/null && break; sleep 2; done
           curl -fsS http://127.0.0.1:3000 -o /dev/null
@@ -235,11 +235,11 @@ jobs:
           docker compose exec -T app php artisan flux:demo
           curl -gfsS "http://127.0.0.1:8000/api/storefront/v1/catalog/products?filter[color]=negro" | grep -q '"total":10'
           # Imagen servida por Nginx desde storage y por la tienda en /media
-          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8000/storage/demo/demo-polera-esencial-negro-a.jpg | grep -q "200 image/jpeg"
-          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3000/media/demo/demo-polera-esencial-negro-a.jpg && break; sleep 3; done
-          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" "http://127.0.0.1:3000/_next/image?url=%2Fmedia%2Fdemo%2Fdemo-polera-esencial-negro-a.jpg&w=640&q=75" | grep -q "^200 image/"
+          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8000/storage/demo/demo-silla-olmue-bosque-1.webp | grep -q "200 image/webp"
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3000/media/demo/demo-silla-olmue-bosque-1.webp && break; sleep 3; done
+          curl -fsS -o /dev/null -w "%{http_code} %{content_type}\n" "http://127.0.0.1:3000/_next/image?url=%2Fmedia%2Fdemo%2Fdemo-silla-olmue-bosque-1.webp&w=640&q=75" | grep -q "^200 image/"
           n=0
-          for u in /catalogo /categoria/demo-ropa /producto/demo-polera-esencial "/buscar?q=taza"; do
+          for u in /catalogo /categoria/demo-comedor /producto/demo-silla-olmue "/buscar?q=silla"; do
             for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:3000$u" -o page.html && break; sleep 3; done
             grep -q "Polera Esencial\|Taza" page.html
             n=$((n+1)); cp page.html "pagina-$n.html"

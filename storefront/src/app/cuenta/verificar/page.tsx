@@ -9,7 +9,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
 
   return (
     <Container className="max-w-xl py-16">
-      <h1 className="mb-8 font-display text-5xl">Confirmar correo</h1>
+      <h1 className="mb-8 font-display title-2">Confirmar correo</h1>
       {token ? <VerifyEmail token={token} /> : <p className="text-muted">El enlace está incompleto. Pide uno nuevo desde Mi cuenta.</p>}
     </Container>
   );

@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 /** Cinta con nombres (marcas, categorías) en movimiento continuo. */
-export function Marquee({ items, size = "lg" }: { items: { label: string; href: string }[]; size?: "lg" | "sm" }) {
+export function Marquee({ items }: { items: { label: string; href: string }[] }) {
   if (items.length === 0) return null;
   const loop = Array.from({ length: Math.max(2, Math.ceil(10 / items.length)) }, () => items).flat();
 
   return (
-    <div className="marquee-wrap relative overflow-hidden border-y border-border py-6 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+    <div className="marquee-wrap relative overflow-hidden py-2 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
       <ul className="sr-only">
         {items.map((it) => (
           <li key={it.href}>
@@ -22,10 +22,10 @@ export function Marquee({ items, size = "lg" }: { items: { label: string; href: 
                 key={`${half}-${i}`}
                 href={it.href}
                 tabIndex={-1}
-                className={`flex items-center gap-10 px-5 font-display transition-colors hover:text-accent ${size === "lg" ? "text-6xl sm:text-8xl" : "text-2xl"}`}
+                className="flex items-center gap-10 px-5 font-display title-1 transition-opacity hover:opacity-60"
               >
                 <span>{it.label}</span>
-                <span className="h-3 w-3 rounded-full bg-accent" />
+                <span className="h-2.5 w-2.5 rounded-full bg-sale" />
               </Link>
             ))}
           </div>

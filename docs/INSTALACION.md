@@ -111,15 +111,17 @@ Te pedirá nombre, correo y contraseña (mínimo 12 caracteres) y le asignará e
 Para ver la tienda con productos mientras desarrollas:
 
 ```bash
-docker compose exec app php artisan flux:demo          # crea 20 productos, categorías, marcas e imágenes de ejemplo
+docker compose exec app php artisan flux:demo          # crea 24 productos, categorías, marcas, fotos y una portada de ejemplo
 docker compose exec app php artisan flux:demo --remove # los borra, sin tocar los datos reales
 ```
 
-Todo lo que crea queda marcado (SKU `DEMO-…`, direcciones `demo-…`, imágenes en `storage/app/public/demo/`). El comando **se niega a correr en producción**: una tienda real nunca muestra datos de ejemplo. Las imágenes de ejemplo vienen dentro del repositorio (`backend/database/demo/images`, ~2 MB) y el comando solo las copia al disco público, sin descargar nada. Si quieres regenerarlas (por ejemplo para cambiar colores), están dibujadas por código en `infra/demo-art/generate.js`:
+Todo lo que crea queda marcado (SKU `DEMO-…`, direcciones `demo-…`, imágenes en `storage/app/public/demo/`). El comando **se niega a correr en producción**: una tienda real nunca muestra datos de ejemplo. Las fotos de ejemplo vienen dentro del repositorio (`backend/database/demo/images`, ~20 MB) y el comando solo las copia al disco público, sin descargar nada. Son fotografías reales de Amazon Berkeley Objects con licencia libre CC BY 4.0: se pueden usar, pero hay que mantener el archivo `backend/database/demo/LICENCIA-IMAGENES.md`. Los productos, textos y fotos se definen en `backend/database/demo/catalogo.json`; si cambias las fotos ahí, vuelve a prepararlas con:
 
 ```bash
-cd infra/demo-art && npm install playwright && node generate.js   # requiere Chromium de Playwright
+pip install pillow && python3 infra/demo-fotos/construir.py   # descarga las fotos originales y escribe images/
 ```
+
+Si ya tenías cargado el catálogo de ejemplo anterior, bórralo con `--remove` y créalo de nuevo. La portada de ejemplo solo se crea si la tienda no tiene una propia, y se edita en **Contenido → Páginas**.
 
 ### 3.5 Direcciones útiles en desarrollo
 
@@ -693,8 +695,8 @@ Los cambios se ven en la tienda en hasta 5 minutos (o al instante si la revalida
 
 ### 9.2 Tipografía y colores de la tienda
 
-- La tipografía (Bricolage Grotesque, licencia libre OFL) está dentro del proyecto en `storefront/src/app/fonts` y la sirve el propio servidor: no se usa Google Fonts ni otro servicio externo.
-- Desde la Fase 9 el tema se elige en **Contenido → Temas**: Lapislázuli (el de siempre), Minimalista, Fashion, Streetwear, Tecnología, Lujo y Hogar, cada uno con modo oscuro. Ahí también se ajustan el color principal y el del titular de la portada; al guardar se revisa que el texto se lea bien (contraste 4,5 a 1). Los temas con serifa usan fuentes del sistema del cliente: no se descarga nada de servicios externos.
+- La tipografía (Mona Sans, licencia libre OFL) está dentro del proyecto en `storefront/src/app/fonts` y la sirve el propio servidor: no se usa Google Fonts ni otro servicio externo.
+- Desde la Fase 9 el tema se elige en **Contenido → Temas**: Estudio (el de siempre), Lapislázuli, Minimalista, Fashion, Streetwear, Tecnología, Lujo y Hogar, cada uno con modo oscuro. Ahí también se ajustan el color principal y el del titular de la portada; al guardar se revisa que el texto se lea bien (contraste 4,5 a 1). Los temas con serifa usan fuentes del sistema del cliente: no se descarga nada de servicios externos.
 - Las variables al inicio de `storefront/src/app/globals.css` son el tema por defecto y el respaldo si la API no responde.
 
 ### 9.3 Cargar el catálogo

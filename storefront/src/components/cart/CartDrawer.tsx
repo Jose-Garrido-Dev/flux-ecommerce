@@ -37,7 +37,7 @@ export function CartDrawer() {
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-border px-6 py-5">
-          <h2 id="mini-carrito-titulo" className="font-display text-3xl">
+          <h2 id="mini-carrito-titulo" className="font-display title-3">
             Tu carrito {cart && cart.count > 0 && <span className="text-muted">({cart.count})</span>}
           </h2>
           <button type="button" onClick={() => setOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-subtle">
@@ -56,7 +56,7 @@ export function CartDrawer() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-            <p className="font-display text-2xl">Tu carrito está vacío</p>
+            <p className="font-display title-3">Tu carrito está vacío</p>
             <Link href="/catalogo" onClick={() => setOpen(false)} className={buttonClass("primary")}>
               Ver el catálogo
             </Link>
@@ -69,7 +69,7 @@ export function CartDrawer() {
             <div className="border-t border-border px-6 py-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-muted">Subtotal (IVA incluido)</span>
-                <span className="font-display text-3xl tabular-nums">{formatMoney(cart?.total ?? cart?.subtotal ?? 0)}</span>
+                <span className="font-display title-3 tabular-nums">{formatMoney(cart?.total ?? cart?.subtotal ?? 0)}</span>
               </div>
               {(cart?.discount_total ?? 0) > 0 && (
                 <p className="mt-1 text-xs font-medium text-accent tabular-nums">Incluye {formatMoney(cart?.discount_total ?? 0)} de descuento.</p>

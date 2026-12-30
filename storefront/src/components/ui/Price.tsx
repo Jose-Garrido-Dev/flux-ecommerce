@@ -10,7 +10,7 @@ export function Price({ price, size = "md", tone = "default" }: { price: PriceT 
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2">
       {price.varies && <span className={`text-xs ${muted}`}>Desde</span>}
-      <span className={`${big ? "text-3xl font-display" : "text-[0.95rem] font-semibold"} tabular-nums ${price.compare_at ? (tone === "ink" ? "text-hot" : "text-sale") : ""}`}>
+      <span className={`${big ? "text-2xl font-medium" : "text-[0.95rem] font-medium"} tabular-nums ${price.compare_at ? (tone === "ink" ? "text-hot" : "text-sale") : ""}`}>
         {formatMoney(price.amount, price.currency)}
       </span>
       {price.compare_at && (

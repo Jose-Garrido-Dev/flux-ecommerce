@@ -70,7 +70,7 @@ export default async function BlogPostPage({ params }: Props) {
               </>
             )}
           </nav>
-          <h1 className="mt-4 font-display text-5xl leading-[1.02] sm:text-6xl">{post.title}</h1>
+          <h1 className="mt-4 font-display title-2 leading-[1.02] sm:text-6xl">{post.title}</h1>
           <p className="mt-5 text-sm text-muted">
             {author} · <time dateTime={post.published_at}>{blogDate.format(new Date(post.published_at))}</time> · {post.reading_minutes} min de lectura
           </p>
@@ -85,7 +85,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         {post.related.length > 0 && (
           <section aria-labelledby="relacionados" className="mx-auto mt-24 max-w-6xl">
-            <h2 id="relacionados" className="font-display text-4xl">
+            <h2 id="relacionados" className="font-display title-2">
               Sigue leyendo
             </h2>
             <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">

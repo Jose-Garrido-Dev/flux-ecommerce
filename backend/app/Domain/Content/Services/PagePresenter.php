@@ -69,6 +69,9 @@ class PagePresenter
             ],
             'rich_text' => ['title' => $d['title'] ?? null, 'html' => $this->markdown($d['body'] ?? '')],
             'products' => $this->productsBlock($d),
+            'look' => ($image = $this->image($d['image'] ?? null, $d['title'] ?? '')) && ($cards = $this->manual($d['product_ids'] ?? [])) !== [] ? [
+                ...$this->pick($d, ['title', 'text', 'image_side']), 'image' => $image, 'products' => $cards,
+            ] : null,
             'categories' => $this->categoriesBlock($d),
             'brands' => $this->brandsBlock($d),
             'marquee' => ['items' => array_values($d['items'] ?? [])],
