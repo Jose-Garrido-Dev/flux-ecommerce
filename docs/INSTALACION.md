@@ -2,7 +2,7 @@
 
 Esta guía explica qué hay que instalar, qué hay que configurar y cómo dejar funcionando una tienda Flux, primero en tu computador (desarrollo) y luego en un servidor (producción). Cada instalación es **una tienda independiente**: su propia base de datos, sus propias credenciales y su propio dominio.
 
-> Estado actual del proyecto: **Fase 1 (fundaciones)**. Las pasarelas de pago y los couriers aún no están implementados; la sección 8 explica qué credenciales habrá que conseguir para cuando lleguen. El avance real de cada módulo está en [module-status.md](module-status.md).
+> **¿Instalas una tienda nueva para un cliente?** Ve directo a la [sección 12](#12-tienda-nueva-para-un-cliente): es una lista paso a paso, con el instalador guiado, para dejar una tienda con otra marca funcionando en menos de un día. El avance real de cada módulo está en [module-status.md](module-status.md); las versiones y cómo actualizar, en [VERSIONES.md](VERSIONES.md).
 
 ## Índice
 
@@ -17,6 +17,7 @@ Esta guía explica qué hay que instalar, qué hay que configurar y cómo dejar 
 9. [Primer ingreso al panel y configuración inicial de la tienda](#9-primer-ingreso-al-panel)
 10. [Pruebas y calidad](#10-pruebas-y-calidad)
 11. [Problemas frecuentes](#11-problemas-frecuentes)
+12. [Tienda nueva para un cliente (instalador y lista paso a paso)](#12-tienda-nueva-para-un-cliente)
 
 ---
 
@@ -286,33 +287,39 @@ apt update && apt install -y caddy
 
 Desactiva el ingreso por contraseña en SSH y usa llaves (`PasswordAuthentication no` en `/etc/ssh/sshd_config`).
 
-### 6.3 Descargar el código y configurar
+### 6.3 Descargar el código e instalar
 
 ```bash
 su - flux
 git clone https://github.com/Jose-Garrido-Dev/flux-ecommerce.git tienda
 cd tienda
-git checkout v0.1.0                         # usar siempre una versión etiquetada
+git checkout v1.0.0        # una versión publicada (git tag --list); ver docs/VERSIONES.md
+./infra/scripts/instalar.sh
+```
+
+El **instalador guiado** (Fase 15) pregunta el nombre de la tienda, los dominios, el primer usuario del panel y el correo SMTP, y hace todo lo demás: revisa Docker, disco, memoria y puertos; crea `.env` y `backend/.env` con claves al azar (permisos 600); construye las imágenes; genera la `APP_KEY`; hace el primer despliegue; carga los datos base; deja el nombre y el correo de la tienda en el panel y crea el usuario. Al final muestra (y guarda en `instalacion-pasos-siguientes.txt`) el Caddyfile con tus dominios, las líneas del cron y lo que falta. Se niega a correr si la carpeta ya tiene una tienda instalada.
+
+Las opciones para usarlo sin preguntas están en `./infra/scripts/instalar.sh --ayuda`. Es el mismo instalador que usa GitHub Actions en cada cambio del código, así que la instalación está probada de punta a punta en una máquina limpia.
+
+**Instalación a mano (sin el instalador).** Solo si necesitas controlar cada paso:
+
+```bash
 cp .env.example .env                        # variables de compose (claves largas)
 cp backend/.env.production.example backend/.env
 nano .env backend/.env                      # completar todo lo marcado CAMBIAR
-```
-
-Para generar claves largas: `openssl rand -base64 48`.
-
-`APP_KEY` se genera después del primer build:
-
-```bash
 docker compose -f compose.prod.yml --env-file .env build
 docker compose -f compose.prod.yml --env-file .env run --rm app php artisan key:generate --show
 # copia el valor mostrado en APP_KEY de backend/.env
 ```
 
-### 6.4 Primer despliegue
+Para generar claves largas: `openssl rand -base64 48`. `REVALIDATE_SECRET` (raíz) y `FLUX_REVALIDATE_SECRET` (backend) deben ser iguales, y lo mismo `DB_PASSWORD` en los dos archivos.
+
+### 6.4 Primer despliegue (solo instalación a mano)
 
 ```bash
-FLUX_VERSION=0.1.0 ./infra/scripts/deploy.sh
+./infra/scripts/deploy.sh
 docker compose -f compose.prod.yml --env-file .env exec app php artisan db:seed --force
+docker compose -f compose.prod.yml --env-file .env exec app php artisan flux:instalar --tienda="Mi Tienda" --correo-contacto=ventas@mitienda.cl
 docker compose -f compose.prod.yml --env-file .env exec app php artisan flux:admin
 ```
 
@@ -504,9 +511,11 @@ Opciones de `restore.sh`: `--si` no pide confirmación (para scripts) y `--con-c
 
 ```bash
 git fetch --tags
-git checkout v0.2.0
-FLUX_VERSION=0.2.0 ./infra/scripts/deploy.sh
+git checkout v1.1.0          # la versión nueva; lee antes su sección en CHANGELOG.md
+./infra/scripts/deploy.sh
 ```
+
+Antes de empezar, `deploy.sh` muestra de qué versión a cuál se actualiza, **se detiene si la versión es anterior a la instalada** (bajar de versión con la base ya migrada puede romper datos) o si es un cambio de versión mayor (que puede pedir pasos manuales), y avisa si alguien editó el código del núcleo en ese servidor. La política completa está en [VERSIONES.md](VERSIONES.md).
 
 `deploy.sh` respalda primero, construye las imágenes nuevas, aplica las migraciones y cambia el backend y la tienda **sin cortar las visitas**:
 
@@ -523,7 +532,7 @@ Esto también se prueba en cada cambio del código: mientras corre una actualiza
 
 **Primera actualización desde una versión anterior a la Fase 14.** La tienda ahora se publica a través de Nginx (el puerto 3000 lo abre el contenedor `web`). Esa primera vez hay un corte de pocos segundos mientras el puerto pasa de un contenedor al otro; las siguientes ya son sin cortes.
 
-**Si algo sale mal después de actualizar:** vuelve a la versión anterior con `git checkout v0.1.0 && FLUX_VERSION=0.1.0 ./infra/scripts/deploy.sh`. Si la versión nueva cambió datos que la antigua no entiende, restaura el respaldo que `deploy.sh` hizo antes de empezar (sección 7.3).
+**Si algo sale mal después de actualizar:** restaura el respaldo que `deploy.sh` hizo antes de empezar (sección 7.3), vuelve al código anterior con `git checkout v1.0.0` y despliega con `FLUX_PERMITIR_VERSION_ANTERIOR=1 ./infra/scripts/deploy.sh`. El orden importa: primero la base, después el código.
 
 **Avisos de seguridad de las dependencias.** Antes de publicar una versión nueva, revisa que no haya paquetes con fallas conocidas (los dos deben decir 0):
 
@@ -667,10 +676,10 @@ Por defecto Flux no usa ninguno de estos servicios. Solo valen la pena en tienda
 
 ## 9. Primer ingreso al panel
 
-1. Entra a `/admin` con el usuario creado por `php artisan flux:admin`.
-2. Revisa el **Tablero de avance** (Sistema → Módulos) para ver qué está disponible.
-3. Configuración disponible en Fase 1: datos del negocio, usuarios y roles.
-4. Activa la verificación en dos pasos para los usuarios con permisos financieros cuando esté disponible (Fase 13).
+1. Entra a `/admin` con el usuario creado por el instalador (o por `php artisan flux:admin`).
+2. Configura la verificación en dos pasos: el panel la pide a los usuarios con permisos de finanzas, pagos, configuración o usuarios.
+3. Completa **Configuración → Datos del negocio** y **Configuración → Marca** (logo, logo para modo oscuro, ícono y color del panel; ver el manual de la pantalla).
+4. Revisa el **Tablero de avance** (Sistema → Módulos) para ver qué está disponible.
 
 ### 9.1 Barra de anuncios, titular y redes de la tienda
 
@@ -794,7 +803,7 @@ docker compose exec storefront npx tsc --noEmit
 
 Cada push a GitHub ejecuta automáticamente estas verificaciones (`.github/workflows/ci.yml`), además de dos pruebas de Docker en una máquina limpia:
 
-- **Docker (instalación de producción de punta a punta):** sigue literalmente los pasos de la sección 6 (configurar `.env`, construir, generar `APP_KEY`, primer despliegue, datos base, crear administrador), verifica la API, el panel, la tienda y que el worker y el scheduler estén vivos (`/api/health/ready` en `ok`), hace un respaldo y luego un segundo despliegue como si fuera una actualización.
+- **Docker (instalación de producción de punta a punta):** instala con el mismo instalador guiado de la sección 12 (`instalar.sh`, sin preguntas), revisa los permisos de los `.env`, el nombre de la tienda en la API y la versión, comprueba que no se pueda reinstalar encima, verifica la API, el panel, la tienda y que el worker y el scheduler estén vivos (`/api/health/ready` en `ok`), hace un respaldo y luego un segundo despliegue como si fuera una actualización.
 - **Docker (entorno de desarrollo):** ejecuta `./infra/scripts/install-dev.sh` y verifica que la API y la tienda respondan.
 
 Si ambas pasan, la tienda se construye y arranca en cualquier equipo con Docker, sin depender de nada instalado en la máquina.
@@ -835,3 +844,110 @@ La lista de palabras está en `packages/qa/palabras-ingles.json`. Si una palabra
 | El carrito se vacía al recargar o la sesión del cliente no se mantiene | Cookies `Secure` en un sitio sin https, o `NEXT_PUBLIC_SITE_URL` distinta del dominio real | Revisar `NEXT_PUBLIC_SITE_URL` (sección 5.2) |
 | Al agregar al carrito aparece "Solicitud no permitida" | El proxy cambia la cabecera `Host` y no coincide con el origen | Mantener el `Host` original en el proxy (`ProxyPreserveHost On` en Apache) |
 | Con Webuzo, error al subir imágenes grandes | Límite de tamaño del proxy | Aumentar `client_max_body_size` (Nginx) o `LimitRequestBody` (Apache) |
+
+## 12. Tienda nueva para un cliente
+
+Lista para dejar funcionando una tienda Flux con la marca de otro cliente **en menos de un día**, siguiendo solo esta guía. Cada paso dice cuánto tarda en una VPS normal y qué revisar antes de pasar al siguiente. Lo que pide al cliente está en el paso 0: conviene pedirlo con anticipación, porque es lo que más demora.
+
+| Paso | Qué | Tiempo aproximado |
+| --- | --- | --- |
+| 0 | Pedir al cliente los datos y archivos | (antes del día) |
+| 1 | DNS | 10 min (más la propagación) |
+| 2 | Preparar el servidor | 20 min |
+| 3 | Instalador guiado | 20 a 30 min |
+| 4 | Proxy y HTTPS | 20 min |
+| 5 | Respaldos y monitoreo | 10 min |
+| 6 | Marca y datos del negocio | 30 min |
+| 7 | Pagos, envíos y correos | 1 a 2 h |
+| 8 | Catálogo | 1 a 3 h (según el tamaño) |
+| 9 | Portada, páginas y menús | 1 h |
+| 10 | Cuentas del cliente y entrega | 30 min |
+| 11 | Lista de revisión final | 30 min |
+
+### Paso 0: qué pedirle al cliente
+
+- Nombre comercial, razón social, RUT, giro, dirección y teléfono.
+- Dominio (y acceso a su DNS, o que lo apunte él con la tabla de la sección 6.1).
+- **Logo** en PNG con fondo transparente o en WebP (mínimo 600 px de ancho; no se aceptan SVG), una versión clara para el modo oscuro si la tiene, y un **ícono cuadrado** de 512 × 512 px.
+- Color principal de la marca (código hexadecimal, por ejemplo `#0f766e`).
+- Correo de la tienda y sus datos SMTP (servidor, puerto, usuario y contraseña) o acceso a su hosting de correo.
+- Credenciales de Webpay Plus de producción (código de comercio y llave secreta) si ya las tiene; si no, la tienda parte con transferencia bancaria (sección 8.2).
+- Datos de la cuenta bancaria para transferencias, zonas y tarifas de despacho, y la política de cambios y devoluciones.
+- El catálogo: planilla con productos, precios con IVA, stock e imágenes (sección 9.3).
+- Quién va a administrar la tienda: nombre y correo de cada persona y qué hará (ventas, inventario, despachos, marketing, atención, finanzas).
+
+> Las claves del cliente (SMTP, Webpay, couriers, IA) se cargan directamente en el servidor o en el panel. No se envían por chat ni por correo sin cifrar, y no se guardan en el repositorio.
+
+### Paso 1: DNS
+
+Crea los registros A de la sección 6.1 apuntando a la IP del servidor. Mientras se propagan, sigue con los pasos 2 y 3. Revisa con `dig +short www.dominio.cl` que ya muestre la IP antes del paso 4.
+
+### Paso 2: preparar el servidor
+
+Sección 6.2 (servidor limpio) o pasos 1 a 3 de la sección 6.7 (servidor con Webuzo). Revisa: `docker compose version` funciona con el usuario `flux` sin `sudo`.
+
+### Paso 3: instalador guiado
+
+```bash
+git clone https://github.com/Jose-Garrido-Dev/flux-ecommerce.git tienda && cd tienda
+git checkout v1.0.0            # la última versión publicada: git tag --list | sort -V | tail -1
+./infra/scripts/instalar.sh
+```
+
+Responde: nombre de la tienda, dominio (`www.dominio.cl`), subdominio del panel (`api.dominio.cl`), el primer usuario (la cuenta técnica de tu equipo, como **Superadministrador**), el correo de contacto de la tienda y el SMTP. Al final:
+
+- Anota la contraseña si la generó el instalador: no se vuelve a mostrar.
+- Lee `instalacion-pasos-siguientes.txt`: trae el Caddyfile y las líneas del cron ya con tus dominios y tu carpeta.
+- Guarda una copia de `.env` y `backend/.env` en un lugar privado (gestor de contraseñas). Sin la `APP_KEY` no se pueden leer las claves de pasarelas ni la verificación en dos pasos.
+
+Si algo falla, el instalador dice en qué paso se detuvo. Para empezar de cero: `docker compose -f compose.prod.yml --env-file .env down -v && rm .env backend/.env`.
+
+### Paso 4: proxy y HTTPS
+
+Sin panel: copia el Caddyfile del archivo de pasos siguientes en `/etc/caddy/Caddyfile` y `systemctl reload caddy` (sección 6.5). Con Webuzo: pasos 4 a 6 de la sección 6.7. Revisa: `https://www.dominio.cl` abre la tienda con candado y `https://api.dominio.cl/admin` abre el panel.
+
+### Paso 5: respaldos y monitoreo
+
+Agrega las dos líneas del archivo de pasos siguientes a `crontab -e` (secciones 7.2 y 7.5). Ejecuta una vez `./infra/scripts/backup.sh` y revisa que aparezca una carpeta en `backups/`. Planifica la copia de los respaldos fuera del servidor (sección 7.2).
+
+### Paso 6: marca y datos del negocio
+
+Entra al panel, configura la verificación en dos pasos y completa:
+
+- **Configuración → Datos del negocio:** razón social, RUT, giro, dirección, teléfono, redes, frase de la portada y barra de anuncios.
+- **Configuración → Marca:** logo, logo para modo oscuro, ícono y color del panel. El logo aparece en la tienda, el panel y los correos; el ícono, en la pestaña del navegador. Revisa con la tienda abierta en otra pestaña (puede tardar hasta 5 minutos en verse).
+- **Contenido → Temas:** elige el tema que mejor calce con la marca y ajusta el color principal (se revisa el contraste al guardar).
+
+Todo esto se hace desde el panel. **No hay que tocar el código** para cambiar de marca; si el cliente pide algo que el panel no permite, sigue [PERSONALIZACION.md](PERSONALIZACION.md).
+
+### Paso 7: pagos, envíos y correos
+
+- **Pagos:** datos de transferencia y Webpay Plus (sección 8.2). Haz una compra real de bajo monto y anúlala.
+- **Envíos:** en **Logística**, zonas, tarifas por peso y retiro en tienda (sección 8.3). Carga las comunas con `geo:import-communes` si el despacho depende de la comuna.
+- **Correos:** registros SPF, DKIM y DMARC del dominio (sección 8.1). En **Correos → Plantillas** revisa los textos y envía una prueba a tu correo.
+
+### Paso 8: catálogo
+
+Importa la planilla del cliente (sección 9.3) y revisa 3 o 4 productos en la tienda: precio con IVA, stock, variantes e imágenes.
+
+### Paso 9: portada, páginas y menús
+
+En **Contenido** arma la portada, las páginas legales (términos, privacidad, cambios y devoluciones con el texto del cliente) y los menús del encabezado y el pie (sección 9.5).
+
+### Paso 10: cuentas del cliente y entrega
+
+Crea en **Configuración → Usuarios y roles** una cuenta para cada persona del cliente con el rol que le corresponde (el dueño, **Administrador de tienda**; los demás, por ejemplo Ventas, Inventario, Logística, Marketing, Atención al cliente o Finanzas). También se puede desde el servidor:
+
+```bash
+docker compose -f compose.prod.yml --env-file .env exec app php artisan flux:admin --rol=store-admin
+```
+
+Entrega al cliente la [guía del dueño de la tienda](entrega/guia-del-dueno.md) con sus direcciones y quién le da soporte. Tu cuenta de Superadministrador queda para soporte y actualizaciones.
+
+### Paso 11: lista de revisión final
+
+Recorre la [lista de revisión](entrega/lista-de-revision.md) y no entregues la tienda hasta que todos los puntos estén marcados.
+
+### Después de la entrega: actualizaciones
+
+Cada tienda se actualiza a una versión nueva con `git fetch --tags && git checkout vX.Y.Z && ./infra/scripts/deploy.sh` (sección 7.4). Qué cambia en cada versión y cuándo hay que hacer algo a mano está en [VERSIONES.md](VERSIONES.md) y en [CHANGELOG.md](../CHANGELOG.md).

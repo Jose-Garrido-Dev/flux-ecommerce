@@ -14,3 +14,7 @@ backups/
 .DS_Store
 .idea/
 .vscode/
+
+# Instalación en producción (Fase 15)
+.version-instalada
+instalacion-pasos-siguientes.txt

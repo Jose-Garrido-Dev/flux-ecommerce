@@ -1,27 +1,33 @@
 #!/usr/bin/env bash
-# CI: instala la tienda de producción en una máquina limpia siguiendo docs/INSTALACION.md, sección 6.
-# Lo usan los jobs de GitHub Actions; no es para servidores reales (usa contraseñas al azar).
+# CI: instala la tienda de producción en una máquina limpia con el mismo instalador que se usa en un
+# servidor real (infra/scripts/instalar.sh, docs/INSTALACION.md sección 12), sin preguntas.
+# Así cada cambio del código prueba que la guía de instalación funciona de punta a punta.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-echo "::group::Configurar variables (sección 6.3)"
-cp .env.example .env
-cp backend/.env.production.example backend/.env
-PASS="$(openssl rand -hex 24)"
-SECRET="$(openssl rand -hex 32)"
-sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$PASS|; s|^REVALIDATE_SECRET=.*|REVALIDATE_SECRET=$SECRET|; s|^NEXT_PUBLIC_SITE_URL=.*|NEXT_PUBLIC_SITE_URL=http://localhost:3000|" .env
-sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$PASS|; s|^FLUX_REVALIDATE_SECRET=.*|FLUX_REVALIDATE_SECRET=$SECRET|; s|^APP_URL=.*|APP_URL=http://localhost:8000|; s|^SESSION_DOMAIN=.*|SESSION_DOMAIN=null|" backend/.env
-chmod 600 .env backend/.env
+echo "::group::Instalar con infra/scripts/instalar.sh"
+FLUX_ADMIN_PASSWORD="$(openssl rand -hex 16)" ./infra/scripts/instalar.sh --si --local --sin-smtp \
+  --tienda "Tienda de Prueba CI" --admin-nombre "Prueba CI" --admin-correo ci@example.com \
+  --correo-contacto contacto@example.com
 echo "::endgroup::"
 
-echo "::group::Construir imágenes y generar APP_KEY"
-docker compose -f compose.prod.yml --env-file .env build
-KEY="$(docker compose -f compose.prod.yml --env-file .env run --rm -T app php artisan key:generate --show | tr -d '\r')"
-sed -i "s|^APP_KEY=.*|APP_KEY=$KEY|" backend/.env
-echo "::endgroup::"
-
-echo "::group::Primer despliegue (sección 6.4)"
-./infra/scripts/deploy.sh
-docker compose -f compose.prod.yml --env-file .env exec -T app php artisan db:seed --force
-docker compose -f compose.prod.yml --env-file .env exec -T app php artisan flux:admin --name="Prueba CI" --email=ci@example.com --password="$(openssl rand -hex 16)"
+echo "::group::Comprobar la instalación"
+test "$(stat -c %a .env)" = 600
+test "$(stat -c %a backend/.env)" = 600
+grep -q '^APP_KEY=base64:' backend/.env
+grep -q '^APP_NAME="Tienda de Prueba CI"$' backend/.env
+! grep -q 'CAMBIAR' .env backend/.env
+test -s instalacion-pasos-siguientes.txt
+test "$(cat .version-instalada)" = "$(cat VERSION)"
+CLAVE="$(grep '^REVALIDATE_SECRET=' .env | cut -d= -f2-)"
+TIENDA_API="$(curl -fsS -H "X-Flux-Storefront-Key: $CLAVE" http://127.0.0.1:8000/api/storefront/v1/store)"
+echo "$TIENDA_API" | grep -q '"Tienda de Prueba CI"' || { echo "La API no devuelve el nombre de la tienda: $TIENDA_API"; exit 1; }
+{ echo '<?php require "vendor/autoload.php"; $app = require "bootstrap/app.php";'
+  echo '$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo config("flux.version");'
+} | docker compose -f compose.prod.yml --env-file .env exec -T app php | grep -qx "$(cat VERSION)" \
+  || { echo "La imagen no trae el archivo VERSION"; exit 1; }
+# Un segundo intento no debe pisar una instalación existente
+if ./infra/scripts/instalar.sh --si --local --sin-smtp --tienda X --admin-nombre X --admin-correo x@example.com; then
+  echo "El instalador debió negarse a reinstalar"; exit 1
+fi
 echo "::endgroup::"

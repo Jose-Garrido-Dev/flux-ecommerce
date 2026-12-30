@@ -12,6 +12,8 @@ x-php: &php
   image: flux-backend-dev
   volumes:
     - ./backend:/var/www/backend
+    - ./VERSION:/var/www/VERSION:ro
+    - ./custom:/var/www/custom
   environment:
     PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
   depends_on:

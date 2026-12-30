@@ -910,6 +910,24 @@ components:
             position: { type: string, enum: [right, left] }
             pages: { type: string, enum: [all, product] }
             label: { type: string }
+        brand:
+          description: "Marca (Fase 15, Configuración → Marca). Cada imagen es null si no se subió: la tienda muestra el nombre"
+          type: object
+          properties:
+            logo:
+              oneOf:
+                - $ref: "#/components/schemas/Image"
+                - type: "null"
+            logo_dark:
+              description: Versión para fondo oscuro (opcional)
+              oneOf:
+                - $ref: "#/components/schemas/Image"
+                - type: "null"
+            icon:
+              description: Ícono cuadrado para la pestaña del navegador y el teléfono
+              oneOf:
+                - $ref: "#/components/schemas/Image"
+                - type: "null"
     PublicTheme:
       type: object
       properties:

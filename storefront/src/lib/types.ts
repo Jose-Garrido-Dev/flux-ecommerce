@@ -12,7 +12,11 @@ export type PublicStore = {
   theme?: PublicTheme | null;
   /** Botón de WhatsApp (Fase 10). null = desactivado. */
   whatsapp?: WhatsAppConfig | null;
+  /** Marca (Fase 15, Configuración → Marca). Sin logo se muestra el nombre. Ausente en un backend anterior. */
+  brand?: PublicBrand | null;
 };
+
+export type PublicBrand = { logo: Image | null; logo_dark: Image | null; icon: Image | null };
 
 export type WhatsAppConfig = {
   phone: string;
