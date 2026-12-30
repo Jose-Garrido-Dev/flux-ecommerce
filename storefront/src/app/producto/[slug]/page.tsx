@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Container className="py-8">
+      <Container className="pb-10 pt-6">
         <Breadcrumbs
           items={[
             { name: "Inicio", href: "/" },
@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: Props) {
       </Container>
       {related.length > 0 && (
         <Container className="py-16">
-          <h2 className="mb-8 font-display text-5xl">También te puede gustar</h2>
+          <h2 className="mb-8 font-display title-2">También te puede gustar</h2>
           <ProductGrid products={related.slice(0, 4)} />
         </Container>
       )}

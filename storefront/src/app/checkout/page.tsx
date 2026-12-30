@@ -20,7 +20,7 @@ export default async function CheckoutPage() {
   if (!cart || cart.items.length === 0) {
     return (
       <Container className="py-24 text-center">
-        <h1 className="font-display text-5xl">Tu carrito está vacío</h1>
+        <h1 className="font-display title-2">Tu carrito está vacío</h1>
         <p className="mt-4 text-muted">Agrega productos para continuar con la compra.</p>
         <ButtonLink href="/catalogo" className="mt-8">
           Ver el catálogo
@@ -32,7 +32,7 @@ export default async function CheckoutPage() {
   return (
     <Container className="py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-5xl sm:text-7xl">Finalizar compra</h1>
+        <h1 className="font-display title-1">Finalizar compra</h1>
         {!profile && (
           <p className="text-sm text-muted">
             ¿Tienes cuenta?{" "}

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { StockStatus, ProductDetail, Variant } from "@/lib/types";
 import { mediaUrl } from "@/lib/format";
 import { Price } from "@/components/ui/Price";
@@ -14,9 +14,15 @@ import { useCart } from "@/components/cart/CartProvider";
  * lo calcula siempre el servidor.
  */
 export function ProductView({ product }: { product: ProductDetail }) {
-  const initial = product.variants.find((v) => v.is_default) ?? product.variants[0];
+  const inStock = (v: Variant) => v.stock?.availability !== "out_of_stock";
+  // Parte en la variante por defecto o, si está agotada, en la primera del mismo color que tenga stock
+  const byDefault = product.variants.find((v) => v.is_default) ?? product.variants[0];
+  const swatchAxis = product.options.find((o) => o.display === "swatch")?.code;
+  const sameColor = (v: Variant, ref: Variant) => !swatchAxis || v.options[swatchAxis] === ref.options[swatchAxis];
+  const initial = byDefault && !inStock(byDefault) ? (product.variants.find((v) => sameColor(v, byDefault) && inStock(v)) ?? byDefault) : byDefault;
+  // Opciones que la persona eligió a mano: al cambiar de color se respetan aunque estén agotadas
+  const [chosen, setChosen] = useState<string[]>([]);
   const [selected, setSelected] = useState<Record<string, string>>(initial?.options ?? {});
-  const [imageIndex, setImageIndex] = useState(0);
 
   const variant: Variant | undefined = useMemo(
     () =>
@@ -32,6 +38,8 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
   /** La combinación con este valor (y lo ya elegido en los otros ejes) existe pero está agotada. */
   const isSoldOut = (code: string, value: string) => {
+    // Un color solo se ve agotado si no queda ninguna de sus variantes
+    if (code === swatchAxis) return !product.variants.some((v) => v.options[code] === value && inStock(v));
     const match = product.variants.find((v) =>
       product.options.every((axis) => (axis.code === code ? v.options[code] === value : v.options[axis.code] === selected[axis.code])),
     );
@@ -45,11 +53,15 @@ export function ProductView({ product }: { product: ProductDetail }) {
       const fallback = product.variants.find((v) => v.options[code] === value);
       if (fallback) next = { ...fallback.options };
     }
+    // Si la talla no la eligió la persona, pasa a la primera con stock en este color
+    const others = product.options.filter((a) => a.code !== code);
+    const current = product.variants.find((v) => product.options.every((a) => v.options[a.code] === next[a.code]));
+    if (current && !inStock(current) && !others.some((a) => chosen.includes(a.code))) {
+      const available = product.variants.find((v) => v.options[code] === value && inStock(v));
+      if (available) next = { ...available.options };
+    }
+    setChosen((c) => [...new Set([...c, code])]);
     setSelected(next);
-    // Muestra la foto de la variante si tiene una propia
-    const match = product.variants.find((v) => product.options.every((a) => v.options[a.code] === next[a.code]));
-    const idx = match?.image ? product.images.findIndex((img) => img.path === match.image?.path) : -1;
-    if (idx >= 0) setImageIndex(idx);
   };
 
   const { add } = useCart();
@@ -64,61 +76,41 @@ export function ProductView({ product }: { product: ProductDetail }) {
     setAdding(false);
   };
 
-  const images = product.images.length > 0 ? product.images : [];
-  const current = images[imageIndex] ?? images[0];
+  const images = useMemo(() => imagesFor(product, variant ?? initial), [product, variant, initial]);
+  const [zoomed, setZoomed] = useState<number | null>(null);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
-      <div className="flex flex-col-reverse gap-3 lg:flex-row">
-        {images.length > 1 && (
-          <ul className="no-scrollbar flex gap-2 overflow-x-auto lg:max-h-[calc(100svh-8rem)] lg:w-20 lg:flex-col lg:overflow-y-auto" aria-label="Imágenes del producto">
-            {images.map((img, i) => (
-              <li key={img.path} className="w-16 shrink-0 lg:w-full">
-                <button
-                  type="button"
-                  onClick={() => setImageIndex(i)}
-                  aria-label={`Ver imagen ${i + 1} de ${images.length}`}
-                  aria-current={i === imageIndex}
-                  className={`relative block aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-sm)] bg-subtle transition ${i === imageIndex ? "ring-2 ring-fg ring-offset-2 ring-offset-bg" : "opacity-70 hover:opacity-100"}`}
-                >
-                  <Image src={mediaUrl(img.path)} alt="" fill sizes="80px" className="object-cover" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div
-          className="group/zoom relative aspect-[4/5] flex-1 cursor-zoom-in overflow-hidden rounded-[var(--radius)] bg-subtle"
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--zx", `${((e.clientX - r.left) / r.width) * 100}%`);
-            e.currentTarget.style.setProperty("--zy", `${((e.clientY - r.top) / r.height) * 100}%`);
-          }}
+    <div className="grid gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-14 xl:gap-20">
+      <div className="relative">
+        {/* Celular: se desliza de lado. Escritorio: la primera foto grande y el resto en dos columnas. */}
+        <ul
+          key={images[0]?.path}
+          aria-label="Imágenes del producto"
+          className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 [scroll-padding-inline:1rem] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible lg:px-0"
         >
-          {current ? (
-            <Image
-              key={current.path}
-              src={mediaUrl(current.path)}
-              alt={current.alt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover transition-transform duration-[var(--motion)] [transform-origin:var(--zx,50%)_var(--zy,50%)] group-hover/zoom:scale-[1.6] motion-reduce:group-hover/zoom:scale-100"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-muted">Sin imagen</div>
-          )}
-          {product.price?.discount_percent ? (
-            <span className="absolute left-4 top-4 rounded-full bg-sale px-3 py-1.5 text-xs font-semibold text-bg">
-              -{product.price.discount_percent}%
-            </span>
-          ) : null}
-        </div>
+          {images.map((img, i) => (
+            <li key={img.path} className={`shrink-0 snap-center ${images.length > 1 ? "w-[88%]" : "w-full"} lg:w-auto ${i === 0 || (i === images.length - 1 && images.length % 2 === 0) ? "lg:col-span-2" : ""}`}>
+              <button
+                type="button"
+                onClick={() => setZoomed(i)}
+                aria-label={`Ampliar imagen ${i + 1} de ${images.length}`}
+                className={`relative block w-full cursor-zoom-in focus-visible:-outline-offset-4 overflow-hidden rounded-[var(--radius)] bg-subtle aspect-[4/5] ${i === 0 || (i === images.length - 1 && images.length % 2 === 0) ? "lg:aspect-[1/1]" : ""}`}
+              >
+                <Image src={mediaUrl(img.path)} alt={img.alt} fill priority={i === 0} sizes={i === 0 ? "(min-width: 1024px) 58vw, 90vw" : "(min-width: 1024px) 29vw, 90vw"} className="object-cover" />
+              </button>
+            </li>
+          ))}
+          {images.length === 0 && <li className="flex aspect-[4/5] w-full items-center justify-center rounded-[var(--radius)] bg-subtle text-muted lg:col-span-2">Sin imagen</li>}
+        </ul>
+        {product.price?.discount_percent ? (
+          <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-sale px-3 py-1.5 text-sm font-semibold text-bg">−{product.price.discount_percent}%</span>
+        ) : null}
+        {zoomed !== null && images[zoomed] && <Lightbox images={images} index={zoomed} setIndex={setZoomed} />}
       </div>
 
       <div className="pb-20 lg:sticky lg:top-28 lg:self-start lg:pb-0">
         {product.brand && <p className="label">{product.brand.name}</p>}
-        <h1 className="mt-2 font-display text-5xl sm:text-6xl">{product.name}</h1>
+        <h1 className="mt-1.5 font-display title-2">{product.name}</h1>
         <div className="mt-4">
           <Price price={variant?.price ?? null} size="lg" />
           <p className="mt-1 text-xs text-muted">{product.tax.label}</p>
@@ -134,12 +126,12 @@ export function ProductView({ product }: { product: ProductDetail }) {
           )}
         </div>
 
-        {product.short_description && <p className="mt-6 text-muted">{product.short_description}</p>}
+        {product.short_description && <p className="mt-5 text-lg leading-snug text-muted">{product.short_description}</p>}
 
         <div className="mt-8 space-y-6">
           {product.options.map((axis) => (
             <fieldset key={axis.code}>
-              <legend className="text-sm">
+              <legend className="text-[0.95rem]">
                 {axis.name}:{" "}
                 <span className="font-medium">{axis.values.find((v) => v.value === selected[axis.code])?.label}</span>
               </legend>
@@ -149,7 +141,20 @@ export function ProductView({ product }: { product: ProductDetail }) {
                   const available = isAvailable(axis.code, v.value);
                   const soldOut = isSoldOut(axis.code, v.value);
                   const common = `transition-colors duration-[var(--motion-fast)] ${available ? "" : "opacity-40"}`;
-                  return axis.display === "swatch" && v.color_hex ? (
+                  const photo = axis.display === "swatch" ? product.variants.find((x) => x.options[axis.code] === v.value && x.image)?.image : null;
+                  return photo && axis.values.length > 1 ? (
+                    <button
+                      key={v.value}
+                      type="button"
+                      onClick={() => choose(axis.code, v.value)}
+                      aria-pressed={active}
+                      aria-label={`${v.label}${soldOut ? " (agotado)" : available ? "" : " (otra combinación)"}`}
+                      title={v.label}
+                      className={`relative h-20 w-16 overflow-hidden rounded-[var(--radius-sm)] bg-subtle ring-offset-2 ring-offset-bg transition-shadow ${active ? "ring-2 ring-fg" : "hover:ring-1 hover:ring-fg/40"}`}
+                    >
+                      <Image src={mediaUrl(photo.path)} alt="" fill sizes="4rem" className={`object-cover ${available && !soldOut ? "" : "opacity-45"}`} />
+                    </button>
+                  ) : axis.display === "swatch" && v.color_hex ? (
                     <button
                       key={v.value}
                       type="button"
@@ -168,7 +173,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
                       type="button"
                       onClick={() => choose(axis.code, v.value)}
                       aria-pressed={active}
-                      className={`h-10 min-w-12 rounded-full border px-4 text-sm ${active ? "border-fg bg-fg text-bg" : "border-border hover:border-fg"} ${soldOut ? "line-through" : ""} ${common}`}
+                      className={`h-12 min-w-14 rounded-[var(--radius-sm)] border px-4 text-[0.95rem] ${active ? "border-fg bg-fg text-bg" : "border-border hover:border-fg"} ${soldOut ? "line-through" : ""} ${common}`}
                     >
                       {v.label}
                       {soldOut && <span className="sr-only"> (agotado)</span>}
@@ -198,7 +203,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
         <div className="mt-10 divide-y divide-border border-y border-border">
           {product.description_html && (
             <details className="group/acc" open>
-              <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-5 font-semibold [&::-webkit-details-marker]:hidden">
                 Descripción
                 <span aria-hidden className="text-lg transition-transform group-open/acc:rotate-45">+</span>
               </summary>
@@ -207,7 +212,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
           )}
           {product.specifications.length > 0 && (
             <details className="group/acc">
-              <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-5 font-semibold [&::-webkit-details-marker]:hidden">
                 Características
                 <span aria-hidden className="text-lg transition-transform group-open/acc:rotate-45">+</span>
               </summary>
@@ -230,6 +235,65 @@ export function ProductView({ product }: { product: ProductDetail }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Fotos que corresponden a la variante elegida. En el panel cada foto puede asociarse a una variante:
+ * se muestran las de su mismo color (el eje con muestras) y las que no están asociadas a ninguna.
+ */
+function imagesFor(product: ProductDetail, variant: Variant | undefined) {
+  const axis = product.options.find((o) => o.display === "swatch")?.code;
+  if (!variant || !axis || !product.images.some((i) => i.variant_sku)) {
+    // Sin asociación: todas, con la de la variante primero
+    const own = variant?.image?.path;
+    return [...product.images].sort((a, b) => Number(b.path === own) - Number(a.path === own));
+  }
+  const color = (sku: string) => product.variants.find((v) => v.sku === sku)?.options[axis];
+  const mine = product.images.filter((i) => !i.variant_sku || color(i.variant_sku) === variant.options[axis]);
+  return mine.length > 0 ? mine : product.images;
+}
+
+/** Foto ampliada a pantalla completa. Usa <dialog> nativo: atrapa el foco y se cierra con Escape. */
+function Lightbox({ images, index, setIndex }: { images: ProductDetail["images"]; index: number; setIndex: (i: number | null) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (ref.current && !ref.current.open) ref.current.showModal();
+  }, []);
+  const move = (d: number) => setIndex((index + d + images.length) % images.length);
+  const btn = "absolute z-10 flex h-12 w-12 items-center justify-center rounded-full bg-surface text-fg shadow-lg transition-colors hover:bg-fg hover:text-bg";
+  const icon = (d: string) => (
+    <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={d} /></svg>
+  );
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Imagen ampliada"
+      onClose={() => setIndex(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") move(1);
+        if (e.key === "ArrowLeft") move(-1);
+      }}
+      className="lightbox fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-0 text-fg"
+    >
+      <button type="button" className="absolute inset-0 cursor-zoom-out" onClick={() => ref.current?.close()} aria-label="Cerrar imagen ampliada" tabIndex={-1}>
+        <Image src={mediaUrl(images[index].path)} alt={images[index].alt} fill sizes="100vw" className="object-contain" />
+      </button>
+      <button type="button" onClick={() => ref.current?.close()} className={`${btn} right-4 top-4`} aria-label="Cerrar">
+        {icon("M6 6l12 12M18 6L6 18")}
+      </button>
+      {images.length > 1 && (
+        <>
+          <button type="button" onClick={() => move(-1)} className={`${btn} bottom-4 left-4 lg:bottom-1/2`} aria-label="Imagen anterior">
+            {icon("M15 6l-6 6 6 6")}
+          </button>
+          <button type="button" onClick={() => move(1)} className={`${btn} bottom-4 right-4 lg:bottom-1/2`} aria-label="Imagen siguiente">
+            {icon("M9 6l6 6-6 6")}
+          </button>
+        </>
+      )}
+    </dialog>
   );
 }
 

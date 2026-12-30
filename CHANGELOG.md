@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Rediseño visual de la tienda
+
+- **Tema nuevo por defecto, "Estudio":** pensado para cualquier rubro. Blanco y negro con cuatro colores vivos, títulos anchos (tipografía Mona Sans, alojada en el servidor) y rojo ladrillo solo para ofertas. Todos los temas traen sus cuatro colores vivos. Las tiendas que seguían con Lapislázuli sin ajustes pasan a Estudio al ejecutar `db:seed`; Lapislázuli sigue disponible en *Contenido → Temas*.
+- **Bloque nuevo "Portada animada"** en el constructor de páginas: hasta 6 diapositivas a todo color con un producto grande (foto normal o producto sin fondo). El color cambia y el producto entra girando; se puede pausar, deslizar con el dedo y respeta la opción de movimiento reducido. Sin una portada armada, la tienda la arma sola con los productos destacados.
+- **Portada:** mosaico de categorías a color que siempre calza, cinta en movimiento, banners que se abren al bajar y apariciones al hacer scroll. En el celular, las categorías se deslizan de lado.
+- **Bloque nuevo "Compra el conjunto":** foto de una tenida, un escritorio o una mesa con los productos que aparecen en ella.
+- **Ficha de producto:** galería grande, colores con foto en vez de círculos, solo las fotos del color elegido (si están asociadas a una variante) y foto ampliada a pantalla completa. Si la talla por defecto está agotada, parte en la primera con stock.
+- **Catálogo y categorías:** encabezado a color con la foto de la categoría y tarjetas más limpias, con botón al pasar el mouse.
+- **Catálogo de demostración con fotografías reales** (`flux:demo`): 28 productos de ocho rubros (tecnología, bolsos, calzado, hogar, cocina, deporte, viaje y mascotas) y una portada de ejemplo editable. Fotos con licencia CC BY 4.0 (`backend/database/demo/LICENCIA-IMAGENES.md`). Reemplaza los dibujos generados por código (`infra/demo-art`).
+
 ### Preparación comercial (Fase 15)
 
 - **Instalador guiado** `infra/scripts/instalar.sh`: revisa el servidor (Docker, disco, memoria, puertos), pregunta el nombre de la tienda, los dominios, el primer usuario y el correo SMTP, crea `.env` y `backend/.env` con claves al azar, construye, despliega, carga los datos base y deja anotados los pasos que faltan (Caddyfile y cron con los dominios del cliente). También funciona sin preguntas (`--si`) y se niega a instalar encima de una tienda existente. GitHub Actions instala con él en cada cambio del código.

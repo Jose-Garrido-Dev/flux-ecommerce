@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     // Las imágenes del catálogo se sirven desde /media (proxy a Laravel) y se optimizan aquí
     localPatterns: [{ pathname: "/media/**" }],
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600],
+    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 2000],
     minimumCacheTTL: 86400,
   },
   async headers() {

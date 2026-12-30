@@ -5,7 +5,8 @@
 ## Temas disponibles
 | Tema | Estilo |
 | --- | --- |
-| Lapislázuli | El original de Flux: azul lapislázuli, títulos angostos y pesados |
+| Estudio | El de Flux, para cualquier rubro: blanco y negro con cuatro colores vivos y títulos anchos |
+| Lapislázuli | Azul lapislázuli, títulos angostos y pesados |
 | Minimalista | Blanco y negro, esquinas rectas y mucho aire. Deja todo el protagonismo a las fotos |
 | Fashion | Tonos crema y vino, títulos con serifa y botones en píldora. Para moda y accesorios |
 | Streetwear | Alto contraste, negro con naranja intenso, títulos en mayúsculas y esquinas rectas |

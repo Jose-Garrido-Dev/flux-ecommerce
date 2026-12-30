@@ -43,7 +43,7 @@ export default async function OrderTrackingPage({
       {thanks ? (
         <>
           <p className="label">Pedido {order.number}</p>
-          <h1 className="mt-3 font-display text-5xl sm:text-7xl">¡Gracias, {order.first_name}!</h1>
+          <h1 className="mt-3 font-display title-1">¡Gracias, {order.first_name}!</h1>
           <p className="mt-4 max-w-2xl text-muted">
             {paid
               ? "Recibimos tu pago y ya estamos preparando tu pedido. Te enviamos un correo con el resumen y un enlace para seguirlo."
@@ -54,7 +54,7 @@ export default async function OrderTrackingPage({
       ) : (
         <>
           <p className="label">Realizado el {formatDate(order.placed_at)}</p>
-          <h1 className="mt-3 font-display text-5xl sm:text-7xl">Pedido {order.number}</h1>
+          <h1 className="mt-3 font-display title-1">Pedido {order.number}</h1>
         </>
       )}
       {notice && (

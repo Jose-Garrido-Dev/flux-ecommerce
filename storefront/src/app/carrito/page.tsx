@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Carrito", robots: { index: false } }
 export default function CartPage() {
   return (
     <Container className="py-12">
-      <h1 className="font-display text-6xl sm:text-7xl">Carrito</h1>
+      <h1 className="font-display title-1">Carrito</h1>
       <CartPageView />
     </Container>
   );

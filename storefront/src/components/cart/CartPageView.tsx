@@ -17,7 +17,7 @@ export function CartPageView() {
   if (items.length === 0) {
     return (
       <div className="mt-10 rounded-[var(--radius)] border border-border bg-surface px-6 py-16 text-center">
-        <p className="font-display text-3xl">Tu carrito está vacío</p>
+        <p className="font-display title-3">Tu carrito está vacío</p>
         <p className="mt-3 text-muted">Explora el catálogo y agrega lo que te guste.</p>
         <Link href="/catalogo" className={buttonClass("primary", "mt-8")}>
           Ver el catálogo
@@ -47,7 +47,7 @@ export function CartPageView() {
       </section>
 
       <aside className="h-fit rounded-[var(--radius)] border border-border bg-surface p-6 lg:sticky lg:top-24">
-        <h2 className="font-display text-3xl">Resumen</h2>
+        <h2 className="font-display title-3">Resumen</h2>
         <dl className="mt-6 space-y-3 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted">Productos ({cart?.count})</dt>

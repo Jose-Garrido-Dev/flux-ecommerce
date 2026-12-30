@@ -4,6 +4,7 @@ import type { CategoryNode, MenuLink, PublicBrand } from "@/lib/types";
 import { CmsLink } from "@/components/cms/CmsLink";
 import { mediaUrl } from "@/lib/format";
 import { Container } from "@/components/ui/Container";
+import { HeaderScroll } from "./HeaderScroll";
 import { SearchForm } from "./SearchForm";
 import { CartButton } from "@/components/cart/CartButton";
 
@@ -17,14 +18,15 @@ const iconBtn = "flex h-10 w-10 items-center justify-center rounded-full transit
 export function Header({ storeName, menu, links = [], brand = null }: { storeName: string; menu: CategoryNode[]; links?: MenuLink[]; brand?: PublicBrand | null }) {
   const custom = links.length > 0;
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70">
+    <header className="site-header sticky top-0 z-40 border-b border-border/70 bg-bg/90 text-fg backdrop-blur-xl">
+      <HeaderScroll />
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-fg focus:px-3 focus:py-2 focus:text-bg"
       >
         Saltar al contenido
       </a>
-      <Container className="flex h-[4.25rem] items-center gap-4 lg:gap-8">
+      <Container className="flex h-[4.5rem] items-center gap-4 lg:gap-8">
         <details className="group/menu lg:hidden">
           <summary className={`${iconBtn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
             <span className="sr-only">Abrir menú</span>
@@ -35,13 +37,13 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </summary>
-          <nav aria-label="Categorías" className="fixed inset-x-0 top-[4.25rem] h-[calc(100dvh-4.25rem)] overflow-y-auto bg-bg px-5 pb-10 pt-6">
+          <nav aria-label="Categorías" className="fixed inset-x-0 top-[4.5rem] h-[calc(100dvh-4.5rem)] overflow-y-auto bg-bg px-5 pb-10 pt-6">
             <SearchForm id="q-movil" className="mb-8" />
             {custom ? (
               <ul className="divide-y divide-border">
                 {links.map((l, i) => (
                   <li key={i} className="py-4">
-                    <CmsLink href={l.href} className="flex items-center justify-between font-display text-3xl">
+                    <CmsLink href={l.href} className="flex items-center justify-between font-display text-[1.6rem]">
                       {l.label}
                     </CmsLink>
                     {l.children.length > 0 && (
@@ -61,13 +63,13 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
             ) : (
             <ul className="divide-y divide-border">
               <li>
-                <Link href="/catalogo" className="flex items-center justify-between py-4 font-display text-3xl">
+                <Link href="/catalogo" className="flex items-center justify-between py-4 font-display text-[1.6rem]">
                   Todo
                 </Link>
               </li>
               {menu.map((c) => (
                 <li key={c.slug} className="py-4">
-                  <Link href={`/categoria/${c.slug}`} className="flex items-center justify-between font-display text-3xl">
+                  <Link href={`/categoria/${c.slug}`} className="flex items-center justify-between font-display text-[1.6rem]">
                     {c.name}
                   </Link>
                   {c.children.length > 0 && (
@@ -88,7 +90,7 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
           </nav>
         </details>
 
-        <Link href="/" className="font-display text-[1.6rem] leading-none tracking-tight" aria-label={brand?.logo ? storeName : undefined}>
+        <Link href="/" className="font-display text-[1.45rem] leading-none" aria-label={brand?.logo ? storeName : undefined}>
           {brand?.logo ? <BrandLogo brand={brand} storeName={storeName} /> : storeName}
         </Link>
 
@@ -96,8 +98,8 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
           {custom ? (
             <ul className="flex h-full items-center gap-1">
               {links.map((l, i) => (
-                <li key={i} className="group/item relative flex h-full items-center">
-                  <CmsLink href={l.href} className="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-subtle">
+                <li key={i} className="mega group/item relative flex h-full items-center">
+                  <CmsLink href={l.href} className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-subtle">
                     {l.label}
                     {l.children.length > 0 && (
                       <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="transition-transform group-hover/item:rotate-180">
@@ -122,15 +124,15 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
           ) : (
           <ul className="flex h-full items-center gap-1">
             <li>
-              <Link href="/catalogo" className="rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-subtle">
+              <Link href="/catalogo" className="rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-subtle">
                 Catálogo
               </Link>
             </li>
             {menu.map((c) => (
-              <li key={c.slug} className="group/item flex h-full items-center">
+              <li key={c.slug} className="mega group/item flex h-full items-center">
                 <Link
                   href={`/categoria/${c.slug}`}
-                  className="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-subtle"
+                  className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-subtle"
                 >
                   {c.name}
                   {c.children.length > 0 && (
@@ -141,13 +143,13 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
                 </Link>
                 {c.children.length > 0 && (
                   <div className="invisible absolute inset-x-0 top-full -translate-y-2 border-b border-border bg-bg opacity-0 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.25)] transition-all duration-[var(--motion)] ease-[var(--ease-out)] group-focus-within/item:visible group-focus-within/item:translate-y-0 group-focus-within/item:opacity-100 group-hover/item:visible group-hover/item:translate-y-0 group-hover/item:opacity-100">
-                    <Container className="grid grid-cols-[1fr_1fr_22rem] gap-10 py-10">
+                    <Container className="grid grid-cols-[1.2fr_1fr_26rem] gap-10 py-10">
                       <div>
                         <p className="label">{c.name}</p>
                         <ul className="mt-5 space-y-3">
                           {c.children.map((s) => (
                             <li key={s.slug}>
-                              <Link href={`/categoria/${s.slug}`} className="font-display text-2xl transition-colors hover:text-accent">
+                              <Link href={`/categoria/${s.slug}`} className="font-display text-[1.6rem] transition-colors hover:text-accent">
                                 {s.name}
                               </Link>
                             </li>
@@ -175,8 +177,8 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
                         </ul>
                       </div>
                       {c.image && (
-                        <Link href={`/categoria/${c.slug}`} className="group/img relative block aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-subtle">
-                          <Image src={mediaUrl(c.image.path)} alt="" fill sizes="22rem" className="object-cover transition-transform duration-[1.2s] group-hover/img:scale-105" />
+                        <Link href={`/categoria/${c.slug}`} className="group/img relative block aspect-[3/2] overflow-hidden rounded-[var(--radius)] bg-subtle">
+                          <Image src={mediaUrl(c.image.path)} alt="" fill sizes="26rem" className="object-cover transition-transform duration-[1.2s] group-hover/img:scale-105" />
                           <span className="absolute bottom-3 left-3 rounded-full bg-surface/90 px-3 py-1.5 text-xs font-medium backdrop-blur">
                             Comprar {c.name}
                           </span>
@@ -191,24 +193,21 @@ export function Header({ storeName, menu, links = [], brand = null }: { storeNam
           )}
         </nav>
 
-        <div className="ml-auto hidden w-64 xl:block">
-          <SearchForm id="q-escritorio" />
-        </div>
-        <Link href="/buscar" className={`${iconBtn} ml-auto xl:hidden`}>
+        <Link href="/buscar" className={`${iconBtn} ml-auto`}>
           <span className="sr-only">Buscar</span>
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
         </Link>
-        <Link href="/cuenta" className={`${iconBtn} -ml-2 xl:ml-0`}>
+        <Link href="/cuenta" className={`${iconBtn} -ml-2.5`}>
           <span className="sr-only">Mi cuenta</span>
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
           </svg>
         </Link>
-        <CartButton className={`${iconBtn} -ml-2`} />
+        <CartButton className={`${iconBtn} -ml-2.5`} />
       </Container>
     </header>
   );

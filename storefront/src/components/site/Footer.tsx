@@ -13,11 +13,11 @@ export function Footer({ store, menu, links = [] }: { store: PublicStore | null;
   const social = Object.entries(store?.social ?? {}) as [keyof typeof SOCIAL_LABEL, string][];
 
   return (
-    <footer className="relative mt-32 overflow-hidden bg-ink text-ink-fg">
-      <Container className="relative grid gap-12 pb-12 pt-20 md:grid-cols-2 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
-        <div>
-          <p className="font-display text-5xl leading-none sm:text-6xl">{name}</p>
-          {store?.tagline && <p className="mt-5 max-w-sm text-ink-muted">{store.tagline}</p>}
+    <footer className="mt-24 bg-ink text-ink-fg sm:mt-32">
+      <Container className="grid grid-cols-2 gap-x-6 gap-y-12 pb-16 pt-16 sm:pt-20 lg:grid-cols-[2fr_repeat(3,1fr)]">
+        <div className="col-span-2 lg:col-span-1">
+          <p className="font-display title-2">{name}</p>
+          {store?.tagline && <p className="mt-4 max-w-sm text-ink-muted">{store.tagline}</p>}
           <div className="mt-8">
             <NewsletterForm />
           </div>
@@ -69,7 +69,7 @@ export function Footer({ store, menu, links = [] }: { store: PublicStore | null;
           </div>
         )}
       </Container>
-      <Container className="relative mt-4 flex flex-wrap justify-between gap-4 border-t border-white/10 py-6 text-xs text-ink-muted">
+      <Container className="flex flex-wrap justify-between gap-4 border-t border-white/10 py-6 text-xs text-ink-muted">
         <span>© {year} {name}</span>
         <span>Precios en pesos chilenos con IVA incluido</span>
       </Container>

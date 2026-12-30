@@ -29,6 +29,7 @@ export function getPreview(token: string): Promise<CmsPage | null> {
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const KEY = /^[a-z0-9-]{1,20}$/;
 const FONTS: Record<PublicTheme["font_display"], string> = {
+  wide: "var(--font-sans)",
   brand: "var(--font-sans)",
   serif: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif',
   system: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -45,12 +46,18 @@ export function themeCss(theme: PublicTheme | null | undefined): string {
       .filter(([k, v]) => KEY.test(k) && HEX.test(v))
       .map(([k, v]) => `--color-${k}:${v};`)
       .join("");
-  const brand = theme.font_display === "brand";
+  // ancho, peso, interlineado y espaciado de los títulos según la familia
+  const [stretch, weight, leading, tracking] = {
+    wide: ["114%", 600, 1, "-0.032em"],
+    brand: ["78%", 750, 0.94, "-0.02em"],
+    serif: ["100%", 500, 1.02, "-0.02em"],
+    system: ["100%", 700, 1, "-0.035em"],
+  }[theme.font_display] ?? ["114%", 600, 1, "-0.032em"];
   const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(Number(n) || 0)));
   const base =
     colors(theme.light) +
     `--font-display:${FONTS[theme.font_display] ?? FONTS.brand};` +
-    `--display-stretch:${brand ? "78%" : "100%"};--display-weight:${brand ? 750 : theme.font_display === "serif" ? 500 : 700};` +
+    `--display-stretch:${stretch};--display-weight:${weight};--display-leading:${leading};--display-tracking:${tracking};` +
     `--display-transform:${theme.uppercase_headings ? "uppercase" : "none"};` +
     `--radius-sm:${clamp(theme.radius_sm, 24)}px;--radius:${clamp(theme.radius, 32)}px;`;
   const dark = colors(theme.dark);

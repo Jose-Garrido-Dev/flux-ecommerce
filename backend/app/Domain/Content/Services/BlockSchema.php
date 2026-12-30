@@ -230,13 +230,27 @@ final class BlockSchema
     {
         $ids = [];
         foreach ($blocks as $block) {
-            foreach (self::get($block['type'] ?? '')['fields'] ?? [] as $name => $field) {
-                if ($field['type'] === 'media' && is_numeric($block['data'][$name] ?? null)) {
-                    $ids[] = (int) $block['data'][$name];
+            array_push($ids, ...self::mediaIn(self::get($block['type'] ?? '')['fields'] ?? [], $block['data'] ?? []));
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /** @return list<int> */
+    private static function mediaIn(array $fields, array $data): array
+    {
+        $ids = [];
+        foreach ($fields as $name => $field) {
+            $value = $data[$name] ?? null;
+            if ($field['type'] === 'media' && is_numeric($value)) {
+                $ids[] = (int) $value;
+            } elseif ($field['type'] === 'list' && is_array($value)) {
+                foreach ($value as $item) {
+                    array_push($ids, ...self::mediaIn($field['fields'], is_array($item) ? $item : []));
                 }
             }
         }
 
-        return array_values(array_unique($ids));
+        return $ids;
     }
 }

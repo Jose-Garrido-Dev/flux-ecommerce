@@ -30,40 +30,54 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const list = await listProducts(toApiQuery(query, { category: slug }));
 
-  return (
-    <Container className="py-10">
-      <Breadcrumbs
-        items={[
-          { name: "Inicio", href: "/" },
-          ...category.breadcrumbs.slice(0, -1).map((c) => ({ name: c.name, href: `/categoria/${c.slug}` })),
-          { name: category.name },
-        ]}
-      />
-      <header className="relative mb-12 mt-5 overflow-hidden rounded-[var(--radius)] bg-ink text-ink-fg">
-        {category.image && (
-          <Image src={mediaUrl(category.image.path)} alt="" fill priority sizes="100vw" className="object-cover opacity-60" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
-        <div className="relative px-6 py-14 sm:px-12 sm:py-20">
-          <h1 className="font-display text-6xl sm:text-8xl">{category.name}</h1>
-          {category.description && <p className="mt-4 max-w-xl text-ink-fg/80">{category.description}</p>}
-          {category.children.length > 0 && (
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {category.children.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/categoria/${c.slug}`}
-                    className="inline-block rounded-full border border-white/30 bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors hover:bg-white hover:text-black"
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </header>
-      <CatalogView list={list} pathname={`/categoria/${slug}`} params={query} />
-    </Container>
+  const crumbs = [
+    { name: "Inicio", href: "/" },
+    ...category.breadcrumbs.slice(0, -1).map((c) => ({ name: c.name, href: `/categoria/${c.slug}` })),
+    { name: category.name },
+  ];
+  const heading = (
+    <>
+      <h1 className="font-display title-1">{category.name}</h1>
+      {category.description && <p className="mt-3 max-w-xl text-lg leading-snug">{category.description}</p>}
+      {category.children.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {category.children.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/categoria/${c.slug}`} className="inline-block rounded-full border border-current px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-70">
+                {c.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
+
+  return (
+    <>
+      {category.image ? (
+        <header className="grid overflow-hidden text-ink md:grid-cols-2" style={{ background: `var(--color-pop-${tone(category.slug)})` }}>
+          <Container className="flex flex-col justify-center py-10 sm:py-14 md:max-w-none md:pr-6 2xl:pl-[max(2.5rem,calc((100vw-92rem)/2+2.5rem))]">
+            <div className="fade-up">{heading}</div>
+          </Container>
+          <div className="relative min-h-60 overflow-hidden md:min-h-[min(46svh,26rem)]">
+            <Image src={mediaUrl(category.image.path)} alt="" fill priority sizes="(min-width: 768px) 50vw, 100vw" className="settle object-cover" />
+          </div>
+        </header>
+      ) : (
+        <Container className="pt-10">{heading}</Container>
+      )}
+      <Container className="py-6 sm:py-8">
+        <Breadcrumbs items={crumbs} />
+        <div className="mt-6 sm:mt-8">
+          <CatalogView list={list} pathname={`/categoria/${slug}`} params={query} />
+        </div>
+      </Container>
+    </>
+  );
+}
+
+/** Color vivo del tema para la categoría: siempre el mismo para el mismo nombre. */
+function tone(slug: string): number {
+  return ([...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % 4) + 1;
 }

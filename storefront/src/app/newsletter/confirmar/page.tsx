@@ -10,7 +10,7 @@ export default async function ConfirmPage({ searchParams }: Props) {
   const { token } = await searchParams;
   return (
     <Container className="max-w-2xl py-20 text-center">
-      <h1 className="font-display text-5xl sm:text-6xl">Confirma tu suscripción</h1>
+      <h1 className="font-display title-2">Confirma tu suscripción</h1>
       {token && token.length <= 100 ? (
         <>
           <p className="mt-6 text-muted">Recibirás novedades y ofertas de la tienda. Puedes darte de baja cuando quieras desde cualquier correo.</p>

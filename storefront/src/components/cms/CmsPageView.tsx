@@ -11,7 +11,7 @@ export function CmsPageView({ page }: { page: CmsPage }) {
     <>
       {!hasHero && (
         <Container className="pb-4 pt-14 sm:pt-20">
-          <h1 className="mx-auto max-w-3xl font-display text-6xl sm:text-8xl">{page.title}</h1>
+          <h1 className="mx-auto max-w-3xl font-display title-1">{page.title}</h1>
         </Container>
       )}
       <div className={startsWithHero ? "" : "pt-8"}>

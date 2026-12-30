@@ -18,7 +18,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   if (!profile) {
     return (
       <Container className="py-12">
-        <h1 className="font-display text-6xl sm:text-7xl">Mi cuenta</h1>
+        <h1 className="font-display title-1">Mi cuenta</h1>
         <AuthPanel redirectTo={safeRedirect(volver)} />
       </Container>
     );
@@ -35,7 +35,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="label">Mi cuenta</p>
-          <h1 className="mt-3 font-display text-5xl sm:text-7xl">Hola, {profile.first_name}</h1>
+          <h1 className="mt-3 font-display title-1">Hola, {profile.first_name}</h1>
         </div>
         <LogoutButton />
       </div>
@@ -47,7 +47,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       <div className="mt-12 grid gap-14 lg:grid-cols-[1.3fr_1fr]">
         <section aria-labelledby="pedidos-titulo">
-          <h2 id="pedidos-titulo" className="font-display text-4xl">
+          <h2 id="pedidos-titulo" className="font-display title-2">
             Mis pedidos
           </h2>
           {!orders || orders.length === 0 ? (
@@ -78,19 +78,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </ul>
           )}
 
-          <h2 className="mt-16 font-display text-4xl">Mis direcciones</h2>
+          <h2 className="mt-16 font-display title-2">Mis direcciones</h2>
           <AddressBook addresses={addresses ?? []} regions={regions ?? []} />
         </section>
 
         <div className="space-y-14">
           <section aria-labelledby="datos-titulo">
-            <h2 id="datos-titulo" className="font-display text-4xl">
+            <h2 id="datos-titulo" className="font-display title-2">
               Mis datos
             </h2>
             <ProfileForm profile={profile} />
           </section>
           <section aria-labelledby="clave-titulo">
-            <h2 id="clave-titulo" className="font-display text-4xl">
+            <h2 id="clave-titulo" className="font-display title-2">
               Contraseña
             </h2>
             <PasswordForm />

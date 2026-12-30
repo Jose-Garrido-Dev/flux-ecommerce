@@ -116,7 +116,7 @@ export function AddressBook({ addresses, regions }: { addresses: CustomerAddress
 
       {editing ? (
         <form onSubmit={save} noValidate className="mt-6 rounded-[var(--radius)] border border-border bg-surface p-6">
-          <h3 className="mb-5 font-display text-2xl">{editing.id ? "Editar dirección" : "Nueva dirección"}</h3>
+          <h3 className="mb-5 font-display title-3">{editing.id ? "Editar dirección" : "Nueva dirección"}</h3>
           <Field id="dir-nombre" label="Nombre de la dirección (opcional)" error={errors.label} className="mb-5">
             <input {...fieldAria("dir-nombre", errors.label)} className="input" value={editing.label} onChange={(e) => setEditing({ ...editing, label: e.target.value })} maxLength={40} placeholder="Ej.: Casa, Oficina" />
           </Field>

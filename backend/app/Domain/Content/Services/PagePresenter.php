@@ -54,6 +54,7 @@ class PagePresenter
     private function resolve(string $type, array $d): ?array
     {
         return match ($type) {
+            'slides' => $this->slidesBlock($d),
             'hero' => [
                 ...$this->pick($d, ['title', 'subtitle', 'button_label', 'button_link', 'style']),
                 'image' => $this->image($d['image'] ?? null, $d['title'] ?? ''),
@@ -69,6 +70,9 @@ class PagePresenter
             ],
             'rich_text' => ['title' => $d['title'] ?? null, 'html' => $this->markdown($d['body'] ?? '')],
             'products' => $this->productsBlock($d),
+            'look' => ($image = $this->image($d['image'] ?? null, $d['title'] ?? '')) && ($cards = $this->manual($d['product_ids'] ?? [])) !== [] ? [
+                ...$this->pick($d, ['title', 'text', 'image_side']), 'image' => $image, 'products' => $cards,
+            ] : null,
             'categories' => $this->categoriesBlock($d),
             'brands' => $this->brandsBlock($d),
             'marquee' => ['items' => array_values($d['items'] ?? [])],
@@ -81,6 +85,18 @@ class PagePresenter
             'video' => ($embed = VideoEmbed::parse((string) ($d['url'] ?? ''))) ? ['title' => $d['title'] ?? null, ...$embed] : null,
             default => null,
         };
+    }
+
+    private function slidesBlock(array $d): ?array
+    {
+        $items = [];
+        foreach ($d['items'] ?? [] as $item) {
+            if ($image = $this->image($item['image'] ?? null, $item['title'] ?? '')) {
+                $items[] = [...$this->pick($item, ['title', 'subtitle', 'image_style', 'color', 'button_label', 'button_link']), 'image' => $image];
+            }
+        }
+
+        return $items === [] ? null : ['items' => $items];
     }
 
     private function productsBlock(array $d): ?array

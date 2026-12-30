@@ -328,7 +328,7 @@ export function CheckoutForm({
       </div>
 
       <aside className="h-fit rounded-[var(--radius)] border border-border bg-surface p-6 lg:sticky lg:top-24">
-        <h2 className="font-display text-3xl">Tu pedido</h2>
+        <h2 className="font-display title-3">Tu pedido</h2>
         <ul className="mt-5 max-h-80 divide-y divide-border overflow-y-auto">
           {cart.items.map((l) => (
             <li key={l.sku} className="flex gap-3 py-3 text-sm">
@@ -357,7 +357,7 @@ export function CheckoutForm({
           </div>
           <div className="flex items-baseline justify-between border-t border-border pt-3">
             <dt className="font-semibold">Total</dt>
-            <dd className="font-display text-4xl tabular-nums">{formatMoney(total)}</dd>
+            <dd className="font-display title-3 tabular-nums">{formatMoney(total)}</dd>
           </div>
           <div className="flex justify-between text-xs text-muted">
             <dt>Incluye IVA</dt>
@@ -406,7 +406,7 @@ export function CheckoutForm({
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`paso-${n}`}>
-      <h2 id={`paso-${n}`} className="mb-6 flex items-center gap-3 font-display text-3xl">
+      <h2 id={`paso-${n}`} className="mb-6 flex items-center gap-3 font-display title-3">
         <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-fg font-sans text-sm font-semibold text-bg">
           {n}
         </span>

@@ -15,16 +15,16 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { mediaUrl } from "@/lib/format";
 
 /*
- * Bricolage Grotesque (licencia OFL, archivo en src/app/fonts). Fuente variable de peso y ancho.
+ * Mona Sans (licencia OFL, archivo en src/app/fonts). Fuente variable de peso y ancho.
  * next/font la sirve desde el propio servidor, la precarga y ajusta la fuente de respaldo
  * para que el texto no salte al cargar.
  */
-const bricolage = localFont({
-  src: "./fonts/bricolage-grotesque-latin-wdth.woff2",
-  weight: "200 800",
+const mona = localFont({
+  src: "./fonts/mona-sans-latin-wdth.woff2",
+  weight: "200 900",
   display: "swap",
   variable: "--font-brand",
-  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,8 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f5f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#080d22" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121211" },
   ],
 };
 
@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = themeCss(store?.theme);
 
   return (
-    <html lang="es-CL" className={bricolage.variable} suppressHydrationWarning>
+    <html lang="es-CL" className={mona.variable} suppressHydrationWarning>
       <head>
         {/* Marca que hay JavaScript: solo entonces se ocultan los elementos que aparecen al hacer scroll */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

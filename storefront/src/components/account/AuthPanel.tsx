@@ -48,7 +48,7 @@ function LoginForm({ redirectTo }: { redirectTo: string }) {
 
   return (
     <section aria-labelledby="ingresar-titulo" className="rounded-[var(--radius)] border border-border bg-surface p-6 sm:p-8">
-      <h2 id="ingresar-titulo" className="font-display text-4xl">
+      <h2 id="ingresar-titulo" className="font-display title-2">
         Ingresar
       </h2>
       <form onSubmit={submit} noValidate className="mt-6 grid gap-5">
@@ -92,7 +92,7 @@ function RegisterForm({ redirectTo }: { redirectTo: string }) {
 
   return (
     <section aria-labelledby="registro-titulo" className="p-0 sm:p-2">
-      <h2 id="registro-titulo" className="font-display text-4xl">
+      <h2 id="registro-titulo" className="font-display title-2">
         Crear cuenta
       </h2>
       <p className="mt-2 text-sm text-muted">Guarda tus direcciones y revisa tus pedidos. También puedes comprar sin cuenta.</p>

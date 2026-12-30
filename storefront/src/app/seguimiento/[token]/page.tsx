@@ -23,7 +23,7 @@ export default async function ShipmentTrackingPage({ params }: { params: Promise
   return (
     <Container className="max-w-3xl py-12">
       <p className="label">Pedido {shipment.order_number}</p>
-      <h1 className="mt-3 font-display text-5xl sm:text-6xl">{shipment.status_label}</h1>
+      <h1 className="mt-3 font-display title-2">{shipment.status_label}</h1>
       <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-muted">{pickup ? "Retiro" : "Entrega"}</dt>

@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export function CatalogView({ list, pathname, params }: { list: ProductList; pathname: string; params: SearchParams }) {
   const { total } = list.meta;
   return (
-    <div className="grid gap-10 lg:grid-cols-[15rem_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[14rem_1fr] lg:gap-14">
       <aside aria-label="Filtros" className="lg:sticky lg:top-24 lg:self-start">
         {list.facets.length > 0 && (
           <details className="group lg:hidden" open={false}>

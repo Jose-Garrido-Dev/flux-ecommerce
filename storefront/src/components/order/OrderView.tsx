@@ -31,7 +31,7 @@ export function OrderView({ order, orderToken, apiBase }: { order: OrderDetail; 
 
         {pay.can_pay && orderToken && (
           <section aria-labelledby="pagar-titulo" className="rounded-[var(--radius)] border-2 border-accent bg-surface p-6">
-            <h2 id="pagar-titulo" className="font-display text-3xl">
+            <h2 id="pagar-titulo" className="font-display title-3">
               {pay.status === "pending" ? `Paga ${formatMoney(order.grand_total)} con ${pay.method}` : "Tu pago no se completó"}
             </h2>
             <p className="mt-2 text-sm text-muted">
@@ -46,7 +46,7 @@ export function OrderView({ order, orderToken, apiBase }: { order: OrderDetail; 
 
         {transfer && (
           <section aria-labelledby="pago-titulo" className="rounded-[var(--radius)] border-2 border-accent bg-surface p-6">
-            <h2 id="pago-titulo" className="font-display text-3xl">
+            <h2 id="pago-titulo" className="font-display title-3">
               Transfiere {formatMoney(order.grand_total)}
             </h2>
             <p className="mt-2 text-sm text-muted">

@@ -10,7 +10,7 @@ export default async function PaymentResultPage({ searchParams }: { searchParams
 
   return (
     <Container className="max-w-2xl py-24">
-      <h1 className="font-display text-5xl">{estado === "pendiente" ? "Estamos revisando tu pago" : "No encontramos este pago"}</h1>
+      <h1 className="font-display title-2">{estado === "pendiente" ? "Estamos revisando tu pago" : "No encontramos este pago"}</h1>
       <p className="mt-4 text-muted">
         {estado === "pendiente"
           ? "Todavía no tenemos la confirmación. Si pagaste, tu pedido se actualiza solo en unos minutos y te llega un correo."

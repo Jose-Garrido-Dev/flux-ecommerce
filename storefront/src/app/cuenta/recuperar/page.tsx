@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Recuperar contraseña", robots: { in
 export default function ForgotPage() {
   return (
     <Container className="max-w-xl py-16">
-      <h1 className="font-display text-5xl">Recuperar contraseña</h1>
+      <h1 className="font-display title-2">Recuperar contraseña</h1>
       <p className="mb-8 mt-4 text-muted">Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña.</p>
       <ForgotForm />
     </Container>

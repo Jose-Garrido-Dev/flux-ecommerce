@@ -107,10 +107,13 @@ class CatalogRulesTest extends TestCase
         $this->app['env'] = 'local';
         $this->artisan('flux:demo')->assertSuccessful();
         $this->assertGreaterThan(10, Product::query()->count());
-        Storage::disk('public')->assertExists('demo/demo-polera-esencial-negro-a.jpg');
+        Storage::disk('public')->assertExists('demo/demo-silla-olmue-bosque-1.webp');
         $real = $this->product('Producto real', [['price' => 1000]]);
 
+        $this->assertSame('slides', $this->getJson('/api/storefront/v1/home')->json('data.page.blocks.0.type'));
+
         $this->artisan('flux:demo --remove')->assertSuccessful();
+        $this->assertNull($this->getJson('/api/storefront/v1/home')->json('data.page'));
         $this->assertSame([$real->id], Product::query()->pluck('id')->all());
         $this->assertSame(0, Category::query()->count());
         $this->assertSame([], Storage::disk('public')->allFiles('demo'));
