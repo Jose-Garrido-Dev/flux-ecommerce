@@ -1,8 +1,9 @@
 <?php
 
 return [
-    // Versión del núcleo Flux (se actualiza en cada release)
-    'version' => '0.1.0',
+    // Versión del núcleo Flux: archivo VERSION de la raíz (en Docker se copia junto al backend).
+    // Se cambia solo con infra/scripts/publicar-version.sh (ver docs/VERSIONES.md).
+    'version' => trim((string) @file_get_contents(is_file(base_path('VERSION')) ? base_path('VERSION') : base_path('../VERSION'))) ?: 'sin-version',
 
     // Zona horaria para mostrar fechas (la base guarda UTC)
     'display_timezone' => env('FLUX_DISPLAY_TIMEZONE', 'America/Santiago'),

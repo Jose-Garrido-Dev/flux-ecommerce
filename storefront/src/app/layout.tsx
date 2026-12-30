@@ -12,6 +12,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { WhatsAppButton } from "@/components/marketing/WhatsAppButton";
 import { AssistantBubble } from "@/components/assistant/AssistantBubble";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { mediaUrl } from "@/lib/format";
 
 /*
  * Bricolage Grotesque (licencia OFL, archivo en src/app/fonts). Fuente variable de peso y ancho.
@@ -34,6 +35,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s | ${name}` },
     description: store?.tagline ?? `Tienda en línea ${name}`,
     openGraph: { siteName: name, locale: "es_CL", type: "website" },
+    // Ícono de la marca (Configuración → Marca). Sin ícono, Next usa src/app/favicon.ico
+    ...(store?.brand?.icon
+      ? { icons: { icon: mediaUrl(store.brand.icon.path), apple: mediaUrl(store.brand.icon.path) } }
+      : {}),
   };
 }
 
@@ -59,7 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="flex min-h-dvh flex-col antialiased">
         <CartProvider>
           <AnnouncementBar messages={store?.announcements ?? []} />
-          <Header storeName={store?.name ?? "Tienda"} menu={menu} links={menus.header} />
+          <Header storeName={store?.name ?? "Tienda"} menu={menu} links={menus.header} brand={store?.brand ?? null} />
           <main id="contenido" className="flex-1">
             {children}
           </main>
@@ -83,6 +88,7 @@ function organizationLd(store: Awaited<ReturnType<typeof getStore>>) {
     "@type": "Organization",
     name: store?.name ?? "Tienda",
     url: site,
+    ...(store?.brand?.logo ? { logo: new URL(mediaUrl(store.brand.logo.path), site).toString() } : {}),
     ...(store?.contact.email ? { email: store.contact.email } : {}),
     ...(store?.contact.phone ? { telephone: store.contact.phone } : {}),
     sameAs: Object.values(store?.social ?? {}),

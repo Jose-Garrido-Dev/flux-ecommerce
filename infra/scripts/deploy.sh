@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Despliegue / actualización en PRODUCCIÓN, sin cortes para los visitantes (docs/INSTALACION.md, 7.4).
-# Uso: FLUX_VERSION=0.1.0 ./infra/scripts/deploy.sh
+# Uso: ./infra/scripts/deploy.sh   (despliega el código de la carpeta; la versión sale del archivo VERSION)
 #
 # Pasos: respaldo previo → construir imágenes → migraciones → cambiar el backend (app) y la tienda
 # (storefront) uno a la vez: se levanta un contenedor nuevo junto al antiguo, se espera a que esté
@@ -16,6 +16,32 @@ COMPOSE="docker compose -f compose.prod.yml --env-file .env"
 [ -f backend/.env ] || { echo "Falta backend/.env (copiar desde backend/.env.production.example)."; exit 1; }
 set -a; . ./.env; set +a
 
+# Versiones (Fase 15, docs/VERSIONES.md): de cuál a cuál se actualiza, sin bajar de versión por error
+NUEVA="$(tr -d '[:space:]' < VERSION 2>/dev/null || echo desconocida)"
+INSTALADA="$(tr -d '[:space:]' < .version-instalada 2>/dev/null || true)"
+if [ -n "$INSTALADA" ] && [ "$INSTALADA" != "$NUEVA" ]; then
+  echo "==> Actualizando de la versión $INSTALADA a la $NUEVA"
+  if [ "$(printf '%s\n%s\n' "$INSTALADA" "$NUEVA" | sort -V | head -1)" = "$NUEVA" ] && [ "${FLUX_PERMITIR_VERSION_ANTERIOR:-0}" != 1 ]; then
+    echo "La versión $NUEVA es ANTERIOR a la instalada ($INSTALADA). La base de datos puede tener cambios"
+    echo "que la versión anterior no entiende. Si de verdad quieres volver atrás, restaura el respaldo previo"
+    echo "a la actualización y repite con FLUX_PERMITIR_VERSION_ANTERIOR=1 (docs/VERSIONES.md)."
+    exit 1
+  fi
+  if [ "${NUEVA%%.*}" != "${INSTALADA%%.*}" ] && [ "${FLUX_ACEPTAR_VERSION_MAYOR:-0}" != 1 ]; then
+    echo "Es un cambio de versión mayor ($INSTALADA → $NUEVA): puede pedir pasos manuales."
+    echo "Lee la sección $NUEVA de CHANGELOG.md y repite con FLUX_ACEPTAR_VERSION_MAYOR=1."
+    exit 1
+  fi
+else
+  echo "==> Versión $NUEVA"
+fi
+if command -v git >/dev/null && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if [ -n "$(git status --porcelain -- backend/app backend/database backend/config storefront/src 2>/dev/null)" ]; then
+    echo "Aviso: hay cambios locales en el código del núcleo (git status). Se despliegan tal cual, pero"
+    echo "chocarán con la próxima actualización. Las personalizaciones van fuera del núcleo (docs/PERSONALIZACION.md)."
+  fi
+fi
+
 echo "==> Respaldo previo"
 if [ "${FLUX_SKIP_BACKUP:-0}" = 1 ]; then
   echo "Omitido (FLUX_SKIP_BACKUP=1)."
@@ -25,7 +51,7 @@ else
   echo "Primera instalación: la base aún no existe, no hay nada que respaldar."
 fi
 
-echo "==> Construyendo imágenes ${FLUX_VERSION:-latest}"
+echo "==> Construyendo imágenes (versión $NUEVA)"
 $COMPOSE build
 
 echo "==> Levantando base de datos"
@@ -92,7 +118,8 @@ $COMPOSE up -d --remove-orphans
 echo "==> Verificando salud"
 for _ in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:${BACKEND_PORT:-8000}/api/health/ready"; then
-    echo " OK"; exit 0
+    echo "$NUEVA" > .version-instalada
+    echo " OK: versión $NUEVA en marcha."; exit 0
   fi
   sleep 2
 done

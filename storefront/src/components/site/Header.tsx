@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CategoryNode, MenuLink } from "@/lib/types";
+import type { CategoryNode, MenuLink, PublicBrand } from "@/lib/types";
 import { CmsLink } from "@/components/cms/CmsLink";
 import { mediaUrl } from "@/lib/format";
 import { Container } from "@/components/ui/Container";
@@ -14,7 +14,7 @@ const iconBtn = "flex h-10 w-10 items-center justify-center rounded-full transit
  * (CSS) y el menú móvil es un <details>, accesible por teclado y lector de pantalla.
  * Si en el panel se armó el menú del encabezado (Contenido → Menús), se usa ese; si no, las categorías.
  */
-export function Header({ storeName, menu, links = [] }: { storeName: string; menu: CategoryNode[]; links?: MenuLink[] }) {
+export function Header({ storeName, menu, links = [], brand = null }: { storeName: string; menu: CategoryNode[]; links?: MenuLink[]; brand?: PublicBrand | null }) {
   const custom = links.length > 0;
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70">
@@ -88,8 +88,8 @@ export function Header({ storeName, menu, links = [] }: { storeName: string; men
           </nav>
         </details>
 
-        <Link href="/" className="font-display text-[1.6rem] leading-none tracking-tight">
-          {storeName}
+        <Link href="/" className="font-display text-[1.6rem] leading-none tracking-tight" aria-label={brand?.logo ? storeName : undefined}>
+          {brand?.logo ? <BrandLogo brand={brand} storeName={storeName} /> : storeName}
         </Link>
 
         <nav aria-label="Categorías principales" className="hidden h-full flex-1 lg:block">
@@ -212,4 +212,21 @@ export function Header({ storeName, menu, links = [] }: { storeName: string; men
       </Container>
     </header>
   );
+}
+
+/** Logo de la marca (Configuración → Marca). Con logo para fondo oscuro, se alterna según el modo. */
+function BrandLogo({ brand, storeName }: { brand: PublicBrand; storeName: string }) {
+  const logo = brand.logo!;
+  const ratio = logo.width && logo.height ? logo.width / logo.height : 4;
+  const height = 36;
+  const img = (i: NonNullable<PublicBrand["logo"]>, className: string) => (
+    <Image src={mediaUrl(i.path)} alt={storeName} width={Math.round(height * ratio)} height={height}
+      className={`h-9 w-auto max-w-[180px] object-contain ${className}`} priority />
+  );
+  return brand.logo_dark ? (
+    <>
+      {img(logo, "dark:hidden")}
+      {img(brand.logo_dark, "hidden dark:block")}
+    </>
+  ) : img(logo, "");
 }

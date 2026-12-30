@@ -22,6 +22,8 @@ WORKDIR /var/www/backend
 # ---- Producción: dependencias y código dentro de la imagen ----
 FROM base AS production
 COPY --chown=www-data:www-data backend/ /var/www/backend/
+COPY --chown=www-data:www-data VERSION /var/www/backend/VERSION
+COPY --chown=www-data:www-data custom/ /var/www/custom/
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
     && php artisan filament:assets \
     && chown -R www-data:www-data storage bootstrap/cache

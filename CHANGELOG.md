@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Sin publicar]
 
+### Preparación comercial (Fase 15)
+
+- **Instalador guiado** `infra/scripts/instalar.sh`: revisa el servidor (Docker, disco, memoria, puertos), pregunta el nombre de la tienda, los dominios, el primer usuario y el correo SMTP, crea `.env` y `backend/.env` con claves al azar, construye, despliega, carga los datos base y deja anotados los pasos que faltan (Caddyfile y cron con los dominios del cliente). También funciona sin preguntas (`--si`) y se niega a instalar encima de una tienda existente. GitHub Actions instala con él en cada cambio del código.
+- **Comando `flux:instalar`** (nombre y correo de contacto de la tienda; no pisa lo que ya se cambió en el panel) y `flux:admin --rol=store-admin` para crear la cuenta del dueño; la contraseña puede llegar por `FLUX_ADMIN_PASSWORD` para no dejarla en el historial de la terminal.
+- **Marca de cada cliente desde el panel:** nueva pantalla *Configuración → Marca* con logo, logo para modo oscuro, ícono y color del panel. El logo aparece en el encabezado de la tienda y en sus datos para buscadores, en el panel y en los correos; el ícono, en la pestaña del navegador. La API de la tienda entrega la marca en `GET /store` (`brand`).
+- **Versiones:** archivo `VERSION` (visible abajo del menú del panel). `deploy.sh` muestra de qué versión a cuál actualiza, se detiene si la versión es anterior a la instalada o si cambia el número mayor sin confirmar, y avisa si se editó el código del núcleo en el servidor. Nuevo `infra/scripts/publicar-version.sh` para publicar una versión con su etiqueta. Política en `docs/VERSIONES.md`.
+- **Personalización fuera del núcleo:** el código de un cliente va en `custom/backend/src/` (espacio de nombres `Custom\`) y se carga solo si existe `Custom\CustomServiceProvider`. Guía en `docs/PERSONALIZACION.md`.
+- **Documentación de entrega:** sección 12 de la guía de instalación (tienda nueva en menos de un día, paso a paso), guía para el dueño de la tienda y lista de revisión antes de entregar (`docs/entrega/`).
+- **Corregido:** la guía de instalación pedía `FLUX_VERSION=0.1.0 ./infra/scripts/deploy.sh`, pero `deploy.sh` reemplazaba ese valor con el de `.env`; ahora la versión sale del archivo `VERSION`.
+
 ### Despliegue, respaldos y monitoreo (Fase 14)
 
 - **Respaldo completo:** `backup.sh` ahora incluye `.env` y `backend/.env` (con la `APP_KEY`, sin la cual las claves de pasarelas, couriers, IA y la verificación en dos pasos no se pueden leer), comprueba que la base se pueda leer y deja la carpeta `backups/` solo para el dueño.

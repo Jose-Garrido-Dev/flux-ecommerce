@@ -1,8 +1,14 @@
 <x-mail::layout>
 {{-- Header --}}
 <x-slot:header>
+@php($flux_store = app(\App\Domain\System\Services\SettingsRepository::class)->get('business', 'store_name', config('app.name')))
+@php($flux_logo = app(\App\Domain\System\Services\BrandService::class)->url('logo'))
 <x-mail::header :url="config('flux.storefront_url')">
-{{ app(\App\Domain\System\Services\SettingsRepository::class)->get('business', 'store_name', config('app.name')) }}
+@if ($flux_logo)
+<img src="{{ $flux_logo }}" alt="{{ $flux_store }}" style="max-height: 48px; max-width: 220px; height: auto; border: 0;">
+@else
+{{ $flux_store }}
+@endif
 </x-mail::header>
 </x-slot:header>
 
